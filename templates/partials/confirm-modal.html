@@ -1,0 +1,23 @@
+<div x-data x-show="$store.confirmModal.show" x-transition
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/80" @click.away="$store.confirmModal.close()"
+    style="display:none" x-ref="confirmModal">
+    <div class="bg-white p-6 rounded shadow-md md:w-full max-w-sm text-center">
+        <h2 class="md:text-lg font-semibold mb-4 text-gray-800" x-text="$store.confirmModal.message"></h2>
+        <form :action="$store.confirmModal.actionUrl" method="post" @submit="$store.confirmModal.close()">
+
+            {% csrf_token %}
+            <input type="hidden" name="_method" :value="$store.confirmModal.method">
+            <div class="flex justify-center gap-4">
+
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded cursor-pointer">
+                    Yes
+                </button>
+
+                <button type="button" @click="$store.confirmModal.close()"
+                    class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded cursor-pointer">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

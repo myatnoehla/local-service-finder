@@ -1,0 +1,223 @@
+<div x-data class="flex flex-col h-full" x-cloak>
+    <!-- Header -->
+    <div class="bg-blue-800 text-white p-3 font-semibold flex items-center justify-between">
+        <template x-if="!$store.chat.conversationOpen">
+            <div class="flex justify-between w-full">
+                <span>Chats</span>
+                <button @click="$store.chat.open = false" class="cursor-pointer hover:text-gray-300">
+                    ✕
+                </button>
+            </div>
+        </template>
+        <template x-if="$store.chat.conversationOpen">
+            <div class="flex justify-between w-full">
+                <span x-text="$store.chat.providerName"></span>
+                <button
+                    @click="$store.chat.conversationOpen = false; $store.chat.roomId = null; $dispatch('refresh-chat-list')"
+                    class="cursor-pointer mr-2">
+                    ← Back
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <!-- Chat Rooms List -->
+    <div class="flex-1 overflow-y-auto" x-ref="chatListContainer" x-data="chatList()" x-init="init()"
+        x-show="!$store.chat.conversationOpen" @refresh-chat-list.window="loadChatRooms()">
+        <template x-if="rooms.length === 0">
+            <p class="text-gray-500 text-center">No chat yet.</p>
+        </template>
+
+        <template x-for="room in rooms" :key="room.room_id">
+            <div class="flex items-center gap-3 p-3 border-b hover:bg-gray-100 cursor-pointer"
+                @click="openConversation(room)">
+
+                <!-- Avatar -->
+                <template x-if="room.participant_profile">
+                    <img :src="room.participant_profile" class="w-10 h-10 rounded-full object-cover">
+                </template>
+                <template x-if="!room.participant_profile">
+                    <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+                        <span class="text-gray-600 text-sm" x-text="room.participant_name[0]"></span>
+                    </div>
+                </template>
+
+                <!-- Middle: Name and last message -->
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="flex items-center justify-between">
+                        <div class="font-semibold text-gray-800 truncate" x-text="room.participant_name"></div>
+                        <template x-if="room.unread_count > 0">
+                            <span
+                                class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full"
+                                x-text="room.unread_count"></span>
+                        </template>
+                    </div>
+                    <div class="text-sm text-gray-500 truncate" x-text="room.last_message || 'No messages yet'"></div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Conversation Window -->
+    <div class="flex flex-col h-full" x-show="$store.chat.conversationOpen"
+        x-data="chatRoom($store.chat, {{ request.user.id }})"
+        x-init="$watch('$store.chat.roomId', value => { if(value) {loadMessages(value); initSocket(value) } })">
+
+        <!-- Messages Container -->
+        <div x-ref="messagesContainer" class="flex-1 overflow-y-auto p-3 space-y-3 pb-26">
+            <template x-if="messages.length > 0">
+                <template x-for="msg in messages" :key="msg.id">
+                    <div class="flex" :class="msg.is_own ? 'justify-end' : 'justify-start'">
+                        <div class="max-w-xs px-3 py-2 rounded-lg shadow" :class="msg.is_own 
+                                ? 'bg-blue-600 text-white rounded-br-none' 
+                                : 'bg-gray-200 text-gray-800 rounded-bl-none'">
+                            <p class="text-sm" x-text="msg.content"></p>
+                            <span class="text-xs opacity-75 block mt-1" x-text="msg.created_at"></span>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            <template x-if="messages.length === 0">
+                <p class="text-gray-500 text-center">
+                    Chat with <span x-text="$store.chat.providerName"></span>
+                </p>
+            </template>
+        </div>
+
+        <!-- Message Box -->
+        <div class="absolute bottom-0 left-0 w-full border-t p-2 bg-white flex">
+            <input type="text" placeholder="Type a message..."
+                class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring" x-model="newMessage"
+                @keyup.enter="sendMessage">
+            <button class="ml-2 bg-blue-600 text-white px-4 py-2 rounded-lg" @click="sendMessage">
+                Send
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function chatList() {
+        return {
+            socket: null,
+            rooms: [],
+
+            init() {
+                this.loadChatRooms();
+
+                this.socket = new WebSocket(`ws://${window.location.host}/ws/notifications/`);
+
+                this.socket.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+
+                    if (data.room_id) {
+                        this.loadChatRooms();
+                    }
+                };
+            },
+
+            loadChatRooms() {
+                fetch('/chat/rooms/')
+                    .then(res => res.json())
+                    .then(data => { this.rooms = data.chat_rooms })
+                    .catch(err => console.error('Error loading chat rooms:', err));
+            },
+
+            openConversation(room) {
+                const chatStore = Alpine.store('chat');
+                if (!chatStore) return;
+
+                chatStore.roomId = room.room_id;
+                chatStore.conversationOpen = true;
+                chatStore.providerName = room.participant_name;
+
+                // Reset unread count in UI
+                room.unread_count = 0;
+            }
+        }
+    }
+    function chatRoom(chatStore, currentUserId) {
+        return {
+            messages: [],
+            newMessage: '',
+            socket: null,
+            currentUserId: currentUserId,
+            chatStore: chatStore,
+
+            loadMessages(roomId) {
+                fetch(`/chat/room/${roomId}/messages/`)
+                    .then(res => res.json())
+                    .then(data => {
+                        this.messages = data.messages;
+                        this.$nextTick(() => this.scrollToBottom());
+
+                        // Mark messages as read
+                        fetch(`/chat/room/${roomId}/mark-read/`, {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": "{{ csrf_token }}"
+                            }
+                        });
+
+                        // Dispatch event to update unread count locally
+                        window.dispatchEvent(new CustomEvent('chat-messages-read', { detail: { room_id: roomId } }));
+                    });
+            },
+
+            initSocket(roomId) {
+                if (this.socket) {
+                    this.socket.close();
+                }
+
+                this.socket = new WebSocket(`ws://${window.location.host}/ws/chat/${roomId}/`);
+
+                this.socket.onopen = () => {
+                    console.log("WebSocket connected to room", roomId);
+                };
+
+                this.socket.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+
+                    if (data.content) {
+                        const msg = {
+                            id: data.id,
+                            content: data.content,
+                            sender_id: data.sender_id,
+                            is_own: data.sender_id == this.currentUserId,
+                            created_at: data.created_at
+                        }
+                        this.messages.push(msg);
+                        this.$nextTick(() => this.scrollToBottom());
+
+                        // If the message is from the other user, mark it as read immediately
+                        if (data.sender_id != this.currentUserId && this.chatStore.conversationOpen && roomId == this.chatStore.roomId) {
+                            fetch(`/chat/room/${roomId}/mark-read/`, { method: "POST", headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
+                                .then(res => res.json())
+                                .then(data => {
+                                    this.$dispatch('refresh-chat-list');
+                                });
+                        }
+                    }
+                };
+
+                this.socket.onclose = () => {
+                    console.log("WebSocket closed");
+                };
+            },
+
+            sendMessage() {
+                if (!this.newMessage.trim() || !this.socket) return;
+
+                this.socket.send(JSON.stringify({ message: this.newMessage }));
+                this.newMessage = '';
+            },
+
+            scrollToBottom() {
+                if (this.$refs.messagesContainer) {
+                    this.$refs.messagesContainer.scrollTop = this.$refs.messagesContainer.scrollHeight;
+                }
+            }
+        };
+    }
+
+</script>

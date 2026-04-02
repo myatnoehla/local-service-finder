@@ -1,0 +1,47 @@
+{% extends "admin-base.html" %}
+{% block title %}Booking History{% endblock %}
+{% block context-title %}Booking History{% endblock %}
+
+{% block main_context %}
+<div class="max-w-5xl mx-auto md:p-6 space-y-6">
+    <div class="flex justify-end mb-4">
+        {%include 'accounts/review/partials/booking_date_filter.html'%}
+    </div>
+    <!-- Upcoming Bookings -->
+        {% if page_obj %}
+            <ul class="space-y-4">
+                {% for booking in page_obj %}
+                    <li class="bg-white  border border-gray-300 border-l-3 border-l-blue-800 rounded-lg p-4 flex justify-between items-center hover:bg-gray-200 transition">
+                        <div class="flex items-start gap-4">
+                            <!-- Provider Image -->
+                            <div class="flex flex-col gap-1">
+                                <p class="font-semibold text-black text-lg">{{ booking.service.name }}</p>
+                                <hr class="my-2 md:hidden border-t border-gray-300">
+                                <p class="text-sm text-gray-700">
+                                    Preferred: {{ booking.preferred_time|date:"M. d, Y" }} at {{ booking.preferred_time|time:"h:i A" }}
+                                </p>
+                                {% if booking.end_time %}
+                                    <p class="text-sm text-gray-700">
+                                        Completed: {{ booking.end_time|date:"M. d, Y" }} at {{ booking.end_time|time:"h:i A" }}
+                                    </p>
+                                {% endif %}
+                                <p class="text-sm text-gray-800">
+                                    User: {{ booking.user.name }} | Phone: {{ booking.user.phone_no }}
+                                </p>
+                                {% if booking.duration_hours %}
+                                    <p class="text-sm text-gray-800">
+                                        Duration: {{ booking.duration_hours }} hours | Fee: {{ booking.total_fee }} MMK
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% include 'partials/paginator.html' %}
+        {% else %}
+            <p class="text-gray-800">No bookings found.</p>
+        {% endif %}
+
+</div>
+{% endblock %}

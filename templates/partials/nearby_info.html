@@ -1,0 +1,13 @@
+{% if request.GET.lat and request.GET.lon %}
+<div x-data="{ show: true }" x-show="show" x-cloak
+     class="flex items-center gap-2 p-3 rounded-lg bg-blue-50 border border-blue-200 shadow-sm text-blue-800 relative">
+    <button @click="show = false"
+            class="absolute top-2 right-2 text-blue-700 hover:text-blue-900 font-bold text-2xl">&times;</button>
+
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 flex-shrink-0 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c1.657 0 3-1.343 3-3S13.657 5 12 5 9 6.343 9 8s1.343 3 3 3z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c-4-4-7-9-7-13a7 7 0 1114 0c0 4-3 9-7 13z" />
+    </svg>
+    <p class="text-sm md:text-base">Nearby providers are shown first, sorted by distance from your location.</p>
+</div>
+{% endif %}

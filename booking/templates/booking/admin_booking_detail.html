@@ -1,0 +1,73 @@
+{% extends "admin-base.html" %}
+{% block title %}Booking Details{% endblock %}
+{% block context-title %}Booking Details{% endblock %}
+
+{% block main_context %}
+<div class="w-full flex justify-start">
+    <a href="{% url 'admin-booking' %}?page={{ request.GET.page }}"
+     class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+    Back
+  </a>
+</div>
+<div class="max-w-2xl p-6 mt-3 bg-white rounded-2xl shadow-md border border-gray-200">
+
+    <!-- Provider Info -->
+    <div class="flex md:flex-row flex-col md:items-center gap-4 mb-6">
+        {% if booking.provider.user.profile_image %}
+            <img src="{{ booking.provider.user.profile_image.url }}"
+                 alt="{{ booking.provider.user.name }}"
+                 class="w-20 h-20 rounded-full object-cover">
+        {% else %}
+            <div class="w-20 h-20 rounded-full bg-gray-500 flex justify-center items-center">
+                <span class="text-xs text-white">No image</span>
+            </div>
+        {% endif %}
+        <div>
+            <h3 class="text-xl font-semibold">Provider: {{ booking.provider.user.name }}</h3>
+            <p class="text-gray-600 text-sm">Service: {{ booking.service.name }}</p>
+        </div>
+    </div>
+
+    <hr class="my-2 border-t border-gray-300">
+
+    <!-- Booking Details -->
+    <div class="space-y-2">
+        <p><strong>User:</strong> {{ booking.user.name }} ({{ booking.user.phone_no }})</p>
+        <p><strong>Service:</strong> {{ booking.service.name }}</p>
+        <p><strong>Price per hour:</strong> {{ provider_service.price_per_hour }} MMK</p>
+        <p><strong>Status:</strong> {{ booking.get_status_display }}</p>
+        <p><strong>Preferred Time:</strong> {{ booking.preferred_time|date:"M d, Y h:i A" }}</p>
+        <p><strong>Actual Start Time:</strong>
+            {% if booking.start_time %}
+                {{ booking.start_time|date:"M d, Y h:i A" }}
+            {% else %}
+                Not started yet
+            {% endif %}
+        </p>
+        <p><strong>Actual End Time:</strong>
+            {% if booking.end_time %}
+                {{ booking.end_time|date:"M d, Y h:i A" }}
+            {% else %}
+                Not ended yet
+            {% endif %}
+        </p>
+
+        {% if booking.status == 2 and booking.total_fee %}
+            <p><strong>Duration:</strong> {{ booking.duration_hours }} hours</p>
+            <p><strong>Fee:</strong> {{ booking.total_fee }} MMK</p>
+        {% endif %}
+
+        <p><strong>Notes:</strong>
+            {% if booking.notes %}
+                {{ booking.notes }}
+            {% else %}
+                No notes provided.
+            {% endif %}
+        </p>
+
+        {% if booking.status == 3 %}
+            <p><strong>Cancellation Reason:</strong> {{ booking.cancellation_reason }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

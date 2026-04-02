@@ -1,0 +1,179 @@
+{% extends 'admin-base.html' %}
+{% block title %}Profile{% endblock %}
+{% block context-title %}Profile{% endblock %}
+
+{% block main_context %}
+<div class="max-w-4xl mx-auto mt-6 bg-white rounded-lg shadow-md p-8">
+    <form method="post" enctype="multipart/form-data" class="space-y-6" x-data="{submitting: false, loading: false }"
+        @submit="submitting = true; loading = true">
+        {% csrf_token %}
+
+        <!-- Profile Image -->
+        <div class="flex md:flex-row flex-col gap-3 items-center justify-between mb-6">
+            <div class="flex md:flex-row flex-col items-center space-x-4">
+                {% if request.user.profile_image %}
+                <div class="relative">
+                    <img src="{{ request.user.profile_image.url }}" alt="Profile"
+                        class="w-24 h-24 rounded-full object-cover border border-gray-300 shadow-sm">
+                    <label for="id_profile_image"
+                        class="absolute bottom-0 left-20 rounded-full p-1 cursor-pointer w-8 h-8 flex items-center justify-center hover:opacity-75"
+                        title="Change profile image">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="size-10">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+                        </svg>
+                        <input type="file" name="profile_image" accept="image/*" id="id_profile_image" class="hidden"
+                            onchange="this.form.submit()">
+                    </label>
+                </div>
+                {% else %}
+                <div class="relative">
+                    <div
+                        class="w-24 h-24 rounded-full bg-gray-300 flex items-center justify-center text-gray-500 text-lg font-semibold border border-gray-300 shadow-sm">
+                        No Image
+                    </div>
+                    <label for="id_profile_image"
+                        class="absolute bottom-0 left-20 rounded-full p-1 cursor-pointer w-8 h-8 flex items-center justify-center hover:opacity-75"
+                        title="Change profile image">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="size-10">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+                        </svg>
+                        <input type="file" name="profile_image" accept="image/*" id="id_profile_image" class="hidden"
+                            onchange="this.form.submit()">
+                    </label>
+                </div>
+                {% endif %}
+                <div class="md:block hidden">
+                    <h1 class="text-xl font-semibold text-gray-900">{{ request.user.name }}</h1>
+                </div>
+            </div>
+            {% include 'partials/base_button.html' with type="submit" label="Save changes" loading_label="Saving..." class="px-5 py-2 text-sm font-semibold bg-blue-600 text-white rounded hover:bg-blue-700 transition " override=True %}
+        </div>
+
+        {% if request.user.profile_image %}
+        <label class="inline-flex items-center space-x-2 cursor-pointer text-sm text-gray-700">
+            <input type="checkbox" name="clear_profile_image" value="yes" class="form-checkbox h-4 w-4 text-blue-600">
+            <span>Remove profile image</span>
+        </label>
+        {% endif %}
+        <hr class="border-gray-200 mb-6">
+
+        <!-- Personal details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-gray-700 font-semibold mb-1">Name</label>
+                {{ form.name }}
+            </div>
+            <div>
+                <label for="{{ form.email.id_for_label }}" class="block text-gray-700 font-semibold mb-1">Email
+                    ID</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <p class="text-red-600 text-sm mt-1">
+                    {{ form.email.errors|striptags }}
+                </p>
+                {% endif %}
+            </div>
+            <div>
+                <label for="{{ form.phone_no.id_for_label }}" class="block text-gray-700 font-semibold mb-1">Phone
+                    Number</label>
+                {{ form.phone_no }}
+            </div>
+            <div>
+                <label class="block text-gray-700 font-semibold mb-1">Role</label>
+                <span class="mt-2  font-semibold px-4 py-1 bg-blue-600 text-blue-100 rounded-2xl">
+                    {{request.user.get_role_display }}</span>
+            </div>
+        </div>
+
+        {% if is_provider %}
+        <div class="mb-6">
+            <label for="{{ form.bio.id_for_label }}" class="block text-gray-700 font-semibold mb-1">Bio</label>
+            {{ form.bio }}
+        </div>
+
+        <!-- Service Area (readonly) -->
+        <div class="mb-6">
+            <label class="block text-gray-700 font-semibold mb-1">Service Area</label>
+            <div class="mt-1 px-4 py-2 border rounded bg-gray-100 text-gray-700">
+                {% if request.user.serviceprovider.service_area %}
+                {{ request.user.serviceprovider.service_area }}
+                {% else %}
+                Not Set
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Map Picker -->
+        <div class="mb-6">
+            <label class="block text-gray-700 font-semibold mb-2">Choose Location</label>
+            <div id="map" class="w-full h-64 mt-4 rounded-lg border border-gray-300 -z-0"></div>
+            {{ form.latitude }}
+            {{ form.longitude }}
+        </div>
+        {% endif %}
+    </form>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Map and inputs
+        const map = L.map("map");
+        const latitudeInput = document.getElementById("id_latitude");
+        const longitudeInput = document.getElementById("id_longitude");
+
+        // OpenStreetMap tiles
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+        }).addTo(map);
+
+        // Get initial position: either saved user position or default
+        let initialLat = parseFloat(latitudeInput.value) || 16.8661;  // default Yangon
+        let initialLng = parseFloat(longitudeInput.value) || 96.1951;
+        map.setView([initialLat, initialLng], 12);
+
+        // Add draggable marker
+        const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+        // Update inputs when marker dragged
+        marker.on("dragend", function () {
+            const pos = marker.getLatLng();
+            latitudeInput.value = pos.lat;
+            longitudeInput.value = pos.lng;
+        });
+
+        // Update marker when user clicks on map
+        map.on("click", function (e) {
+            marker.setLatLng(e.latlng);
+            latitudeInput.value = e.latlng.lat;
+            longitudeInput.value = e.latlng.lng;
+        });
+
+        // Add Locate control button
+        const locateControl = L.control.locate({
+            position: "topleft",
+            flyTo: true,
+            strings: { title: "Show my current location" }
+        }).addTo(map);
+
+        // Update marker & inputs only when geolocation is found
+        map.on("locationfound", function (e) {
+            const { lat, lng } = e.latlng;
+            marker.setLatLng([lat, lng]);
+            latitudeInput.value = lat;
+            longitudeInput.value = lng;
+            map.setView([lat, lng], 13);
+        });
+
+        // Handle location errors
+        map.on("locationerror", function (err) {
+            console.warn("Geolocation failed:", err.message);
+        });
+
+        // DO NOT auto-start locate: user clicks manually
+    });
+</script>
+
+{% endblock %}

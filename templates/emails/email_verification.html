@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+      padding: 20px;
+    }
+    .container {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 30px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #333333;
+    }
+    p {
+      color: #555555;
+    }
+    a.button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: #007bff;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+    a.button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Hello {{ user.name }},</h2>
+    <p>Thank you for registering! Please click the button below to verify your email address.</p>
+
+    <p style="text-align:center;">
+      <a href="{{ verification_link }}" class="button">Verify Email</a>
+    </p>
+
+    <p>If the button doesn't work, copy and paste this link into your browser:</p>
+    <p><a href="{{ verification_link }}">{{ verification_link }}</a></p>
+
+    <p>If you did not create an account, you can safely ignore this email.</p>
+
+    <p>Best regards,<br> <strong>Service <span style="color:#007bff;font-style: italic;">Links</span></strong></p>
+  </div>
+</body>
+</html>

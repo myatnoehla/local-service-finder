@@ -1,0 +1,38 @@
+{% extends "admin-base.html" %}
+{% block title %}Faq - Service Links Admin{% endblock %}
+{% block context-title %}Add FAQ{% endblock %}
+{% block main_context %}
+<div class="w-full flex justify-start mb-2">
+    <a href="{% url 'admin-faq-list' %}?page={{ request.GET.page }}"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+        Back
+    </a>
+</div>
+
+<div class="w-full">
+   <form method="POST" class="w-full bg-white p-6 sm:p-8 rounded-lg shadow-md mx-auto border border-gray-200" x-data="{ submitting: false, loading: false }"
+    @submit="submitting = true; loading = true">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label for="{{ form.question.id_for_label }}" class="block text-gray-700 font-medium mb-2">Question</label>
+                {{ form.question}}
+                {% if form.question.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.question.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="mb-6">
+                <label for="{{ form.answer.id_for_label }}"
+                    class="block text-gray-700 font-medium mb-2">Answer</label>
+                {{ form.answer}}
+                {% if form.answer.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.answer.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            {%include 'partials/base_button.html' with type="submit" label="Add"  loading_label="Adding..." %}
+        </form>
+</div>
+
+    {%endblock%}

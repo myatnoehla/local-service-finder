@@ -1,0 +1,23 @@
+<div class="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+  <div class="flex items-center mb-4">
+    <div>
+      <h4 class="text-lg font-semibold text-gray-700">User: {{ review.user.name }}</h4>
+      <h4 class="text-sm font-semibold text-gray-400">Provider: {{ review.provider.user.name }}</h4>
+
+      <!-- Star rating -->
+      <div class="flex mt-1 space-x-1">
+        {% for i in "12345"|make_list %}
+        {% if forloop.counter <= review.rating %} <span class="text-yellow-400">★</span>
+          {% else %}
+          <span class="text-gray-300">★</span>
+          {% endif %}
+          {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% include 'partials/review_comment_collapse.html' with review=review%}
+
+  <p class="text-sm text-gray-400 mt-5">
+    Booking date: {{ review.booking.preferred_time|date:"M d, Y h:i A" }}
+  </p>
+</div>

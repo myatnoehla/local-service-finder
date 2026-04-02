@@ -1,0 +1,9 @@
+<form method="POST" action="{% url 'toggle-user-status' user.pk %}">
+        {% csrf_token %}
+        <button type="submit"
+            class="relative inline-flex items-center h-5 w-10 rounded-full transition-colors duration-300 focus:outline-none {% if user.is_active %} bg-green-500 {% else %} bg-gray-500 {% endif %}">
+            <!-- Toggle circle -->
+            <span class="inline-block w-5 h-5 bg-white border border-gray-300 rounded-full shadow transform transition-transform duration-300 ease-in-out {% if user.is_active %} translate-x-5 {% else %} translate-x-0 {% endif %}">
+            </span>
+        </button>
+    </form>

@@ -1,0 +1,35 @@
+<div x-data="{ expanded: false }" class="text-gray-700 shadow-sm border border-gray-200 md:p-3 p-2 rounded-lg my-3">
+    <h1 class="text-sm text-gray-400">Comment:</h1>
+
+    <!-- Comment text -->
+    <div class="text-sm overflow-hidden">
+      <!-- Truncated -->
+      <p x-show="!expanded" x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 max-h-0"
+         x-transition:enter-end="opacity-100 max-h-40"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 max-h-40"
+         x-transition:leave-end="opacity-0 max-h-0">
+        {{ review.comment|slice:":130" }}{% if review.comment|length > 100 %}...{% endif %}
+      </p>
+
+      <!-- Full -->
+      <p x-show="expanded" x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 max-h-0"
+         x-transition:enter-end="opacity-100 max-h-96"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100 max-h-96"
+         x-transition:leave-end="opacity-0 max-h-0">
+        {{ review.comment }}
+      </p>
+    </div>
+
+    <!-- Toggle button -->
+    {% if review.comment|length > 100 %}
+    <button type="button" @click="expanded = !expanded"
+      class="text-blue-600 hover:underline text-sm mt-1 cursor-pointer">
+      <span x-show="!expanded">Read more</span>
+      <span x-show="expanded">Show less</span>
+    </button>
+    {% endif %}
+</div>

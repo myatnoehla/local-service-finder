@@ -1,0 +1,14 @@
+{% load custom_filters %}
+{% if provider.serviceprovider.verification_status|eq:0 %}
+    <span class="items-center justify-center text-xs px-3 py-1 font-semibold rounded-lg bg-yellow-300 text-yellow-800">
+        pending
+    </span>
+{% elif provider.serviceprovider.verification_status|eq:1 %}
+    <span class="items-center justify-center text-xs px-3 py-1 font-semibold rounded-lg bg-green-300 text-green-800">
+        Approved
+    </span>
+{% elif provider.serviceprovider.verification_status|eq:2 %}
+     <span class="items-center justify-center text-xs px-3 py-1 font-semibold rounded-lg bg-red-300 text-red-800">
+        Rejected
+    </span>
+{% endif %}

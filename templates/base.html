@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+{% load static tailwind_tags %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ MEDIA_URL|escapejs }}static/logo.png">
+    <title>{% block title %}Local Service Finder{% endblock %}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {% tailwind_css %}
+</head>
+<style>
+    [x-cloak] {
+        display: none !important;
+    }
+</style>
+
+<body class="min-h-screen">
+
+    {% include 'partials/menu/index.html' %}
+    <div class="mt-20 max-w-8xl mx-auto overflow-x-hidden">
+        {% block main_context %}
+        <!-- page-specific content will go here -->
+        {% endblock %}
+    </div>
+    {% include "partials/alert.html" %}
+    {% include "partials/confirm-modal.html" %}
+    {% include 'partials/footer.html' %}
+
+    <!-- Floating Chat Button -->
+    {% if request.user.is_authenticated and request.user.role != USER_ROLE.Admin %}
+    <div x-data class="relative" x-cloak>
+        <!-- Floating Button -->
+        <div id="chat-floating-btn" class="fixed bottom-6 right-6 z-50" x-data="{ unread: 0 }" x-init="
+            const updateUnread = (count) => unread = count;
+
+            const fetchUnread = () => {
+                fetch('/chat/rooms/')
+                    .then(res => res.json())
+                    .then(data => {
+                        unread = data.chat_rooms.reduce((sum, room) => sum + room.unread_count, 0)
+                    });
+            }
+
+            fetchUnread();
+
+            const socket = new WebSocket(`ws://${window.location.host}/ws/notifications/`);
+            socket.onmessage = event => {
+                const data = JSON.parse(event.data);
+                if (data.room_id) fetchUnread();
+            };
+
+            window.addEventListener('chat-messages-read', e => {
+                fetchUnread(); // Recalculate total unread
+            });
+        ">
+            <button @click="$store.chat.open = !$store.chat.open"
+                class="cursor-pointer bg-blue-800 hover:bg-blue-700 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg">
+                ✉︎
+                <span x-show="unread > 0"
+                    class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full"
+                    x-text="unread"></span>
+            </button>
+        </div>
+
+        <!-- Chat Window -->
+        <div id="chat-window" x-show="$store.chat.open" x-transition x-cloak
+            class="fixed bottom-20 right-6 w-80 h-96 bg-white shadow-2xl rounded-2xl overflow-hidden z-50 border">
+            {% include 'chat/chat_rooms.html' %}
+        </div>
+    </div>
+    {%endif%}
+</body>
+
+<!-- Script for reusable modal -->
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.store('confirmModal', {
+            show: false,
+            actionUrl: '',
+            message: '',
+            method: 'post',
+            open(actionUrl, message, method = 'post') {
+                this.actionUrl = actionUrl;
+                this.message = message;
+                this.method = method;
+                this.show = true;
+            },
+            close() {
+                this.show = false;
+            }
+        })
+    })
+
+    document.addEventListener('alpine:init', () => {
+        Alpine.store('chat', {
+            open: false,
+            roomId: null,
+            providerName: null,
+            conversationOpen: false,
+        })
+    })
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Leaflet Locate Control -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
+<script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+
+</html>

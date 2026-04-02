@@ -1,0 +1,90 @@
+{% extends 'admin-base.html' %}
+{% block title %}Home - Admin Panel{% endblock %}
+{% block context-title %}
+    {% if request.user.role == USER_ROLE.User%}
+        User Dashboard
+    {% elif request.user.role == USER_ROLE.Admin%}
+        Admin Home
+    {% elif request.user.role == USER_ROLE.Provider %}
+        Provider Dashboard
+    {% endif %}
+{% endblock %}
+
+{% block main_context %}
+<div class="p-3 min-h-screen">
+    <h1 class="md:text-2xl text-xl text-gray-500 font-bold mb-6">Welcome, {{ request.user.name }}</h1>
+
+    <!-- Grid layout -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Upcoming Bookings -->
+        <div class="bg-white border border-l-3 border-l-blue-800 border-gray-300 rounded-lg p-4 shadow">
+            <h2 class="text-lg font-semibold mb-4">Upcoming Bookings</h2>
+            <hr class="my-6 border-t border-gray-300">
+            {% if upcoming_bookings %}
+                <ul class="space-y-2">
+                    {% for booking in upcoming_bookings %}
+                        <li class="p-3 bg-gray-200 rounded shadow-lg border-gray-300 border-1">
+                            <p class="font-bold">{{ booking.service.name }}</p>
+                            <p class="text-sm ">
+                                   {{ booking.preferred_time|date:"M. d, Y" }} at {{ booking.preferred_time|time:"h:i A" }} | {{ booking.get_status_display }}
+                            </p>
+                            <p class="text-sm">
+                                User: {{ booking.user.name }}
+                            </p>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'provider-booking' %}" class="block mt-4 text-blue-800 hover:underline">View All Bookings →</a>
+            {% else %}
+                <p class="text-gray-800">No upcoming bookings.</p>
+            {% endif %}
+        </div>
+
+        <!-- Notifications -->
+        <div class="bg-white border border-l-3 border-l-blue-800 border-gray-300 rounded-lg p-4 shadow">
+            <h2 class="text-lg font-semibold mb-4">Notifications</h2>
+            <hr class="my-6 border-t border-gray-300">
+            {% if notifications %}
+                <ul class="space-y-2">
+                    {% for note in notifications %}
+                        <li class="p-3 bg-gray-200 rounded shadow-lg border-gray-300 border-1 text-sm">
+                            {{ note.message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-black">No new notifications.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="mt-6 border border-l-3 border-l-blue-800 border-gray-300 rounded-lg p-4 shadow">
+        <h2 class="text-lg font-semibold mb-4">Recent Bookings</h2>
+         <hr class="my-6 border-t border-gray-300">
+        {% if recent_bookings %}
+            <ul class="space-y-2">
+                {% for booking in recent_bookings %}
+                    <li class="p-3 bg-gray-200 shadow-lg border-gray-300 border-1 text-sm rounded flex justify-between items-center">
+                        <div>
+                            <p class="font-bold">{{ booking.service.name }}</p>
+                            <p class="text-sm text-gray-900">
+                                {{ booking.end_time|date:"M. d, Y" }} at {{ booking.end_time|time:"h:i A" }} | {{ booking.get_status_display }}
+                            </p>
+                            <p class="text-sm text-gray-900">
+                                User: {{ booking.user.name }}
+                            </p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'provider-history' %}" class="block mt-4 text-blue-800 hover:underline">View History →</a>
+        {% else %}
+            <p class="text-gray-800">No recent bookings found.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

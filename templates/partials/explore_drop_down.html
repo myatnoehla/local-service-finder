@@ -1,0 +1,91 @@
+<div x-data="{ exOpen: false }" class="relative px-4">
+    <button @click="exOpen = !exOpen"
+        class="flex items-center space-x-2 text-gray-700 hover:text-blue-600  cursor-pointer">
+        <!-- Explore Icon -->
+        <span>Explore</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="h-4 w-4 text-gray-600 transform transition-transform duration-300" :class="{ 'rotate-180': exOpen }">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+
+    </button>
+
+    <!-- Dropdown -->
+    <div x-show="exOpen" x-cloak @click.away="exOpen = false" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        class="z-50 md:absolute fixed md:top-5 top-0 left-0 mt-2 md:h-96 md:overflow-scroll md:w-80 bg-white shadow-lg rounded-lg py-2 w-full h-full">
+        <!-- Mobile Close Button -->
+        <div class="flex md:hidden justify-between items-center px-4 py-2">
+             {% include 'partials/page_title.html' with title="Explore"  class="text-lg"%}
+            <button @click="exOpen = false" class="text-gray-500 hover:text-gray-800 text-4xl font-bold">×</button> 
+        </div>
+
+        <div>
+            <div class="flex items-center justify-between px-4 py-2">
+                <span class="font-semibold">Services</span>
+                <a href="{% url 'service-list' %}" class="block px-4 py-2 text-blue-800 hover:text-blue-600 text-sm">All
+                    Services</a>
+            </div>
+            <hr class="border-t border-gray-200">
+            <div class="mt-2">
+                {% if explore_services %}
+                {% for service in explore_services|slice:":4" %}
+                <a href="{% url 'service-detail' service.id %}"
+                    class="px-4 py-1 text-sm text-gray-800 hover:bg-gray-100 hover:text-blue-600 flex items-center justify-between">
+                    <span>{{ service.name }}</span>
+                    <span> > </span>
+                </a>
+                {% endfor %}
+
+                {% if explore_services|length > 4 %}
+                <a href="{% url 'service-list' %}"
+                    class="px-4 py-1 text-sm text-blue-600 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-between">
+                    <span>...more</span>
+                    <span> > </span>
+                </a>
+                {% endif %}
+                {% else %}
+                <p class="px-4 py-2 text-sm text-gray-500">No services available</p>
+                {% endif %}
+
+            </div>
+        </div>
+        <hr class="my-6 border-t border-gray-300">
+        <div>
+            <div class="flex items-center justify-between px-4 py-2">
+                <span class="font-semibold">Providers</span>
+                <a href="{% url 'provider-list' %}"
+                    class="block px-4 py-2 text-blue-800 hover:text-blue-600 text-sm">All Providers</a>
+            </div>
+
+            <hr class="border-t border-gray-200">
+
+            <div class="mt-2">
+                {% if explore_providers %}
+                {% for provider in explore_providers|slice:":4" %}
+                <a href="{% url 'provider-detail' provider.user.id %}"
+                    class="px-4 py-1 text-sm text-gray-800 hover:bg-gray-100 hover:text-blue-600 flex items-center justify-between">
+                    <span>{{ provider.user.name }}</span>
+                    <span> > </span>
+                </a>
+                {% endfor %}
+
+                {% if explore_providers|length > 4 %}
+                <a href="{% url 'provider-list' %}"
+                    class="px-4 py-1 text-sm text-blue-600 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-between">
+                    <span>...more</span>
+                    <span> > </span>
+                </a>
+                {% endif %}
+                {% else %}
+                <p class="px-4 py-2 text-sm text-gray-500">No Provider available</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+
+    </div>
+</div>

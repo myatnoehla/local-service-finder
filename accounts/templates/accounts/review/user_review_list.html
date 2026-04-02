@@ -1,0 +1,86 @@
+{% extends 'admin-base.html' %}
+{% block title %}Review - Admin Panel{% endblock %}
+{% block context-title %}
+{% if request.user.role == USER_ROLE.User %}My Reviews{%else%}Reviews{%endif%}
+{% endblock %}
+{% block main_context %}
+<div class="max-w-5xl mx-auto md:px-6 p-2 space-y-6">
+    <div class="flex justify-end">
+        {%include 'accounts/review/partials/booking_date_filter.html'%}
+    </div>
+    {% if page_obj %}
+    <ul class="space-y-4">
+        {% for review in page_obj %}
+        <li
+            class="bg-white border border-gray-300 border-l-3 border-l-blue-800 rounded-lg p-4 flex justify-between items-center hover:bg-gray-100 transition">
+            <div class="flex md:flex-row flex-col justify-between w-full">
+                {% if request.user.role == USER_ROLE.User %}
+                <!-- Action -->
+                <div class="md:order-last order-first md:w-1/3 flex justify-end items-center gap-1">
+                    <a href="{% url 'user-review-edit' review.id %}" class="font-medium text-green-500 hover:underline">
+                        {% include 'partials/action_responsive_text.html' with action='edit' %}
+                        </button>
+                    </a>
+                    <span class="text-gray-400">|</span>
+                    <button type="button" @click.prevent="$store.confirmModal.open(
+              '{% url 'user-review-delete' review.id %}',
+              'Are you sure you want to delete this Review?',
+              'post'
+        )" class="font-medium text-red-500 hover:underline cursor-pointer">
+                        {% include 'partials/action_responsive_text.html' with action='delete' %}
+                    </button>
+                </div>
+                {%endif%}
+
+                <!-- Information -->
+                <div class="md:order-first order-last md:w-2/3">
+                    <a href="{% url 'provider-detail' review.provider.user.id %}" class="text-blue-600 hover:underline">
+                        <h1 class="md:text-lg text-md font-semibold text-blue-800">
+                            {% if request.user.role == USER_ROLE.Admin %} Provider: {%endif%}
+                            {{review.provider.user.name|truncatechars:20 }}
+                        </h1>
+                    </a>
+                    {% if request.user.role == USER_ROLE.Admin %}
+                    <a href="" class="text-blue-600 hover:underline">
+                        <h1 class="md:text-lg text-md font-semibold text-blue-800">
+                            User: {{review.user.name|truncatechars:20 }}
+                        </h1>
+                    </a>
+                    {%endif%}
+                    <p class="text-gray-500 md:text-md text-sm">
+                        Service: {{ review.booking.service.name }}
+                    </p>
+                    <div class="flex mt-1 space-x-1">
+                        {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %} <span class="text-yellow-400">★</span>
+                            {% else %}
+                            <span class="text-gray-300">★</span>
+                            {% endif %}
+                            {% endfor %}
+                    </div>
+                    {% include 'partials/review_comment_collapse.html' with review=review%}
+
+                    <p class="text-sm text-gray-400">
+                        Booking date: {{ review.booking.preferred_time|date:"M d, Y h:i A" }}
+                    </p>
+                </div>
+            </div>
+
+        </li>
+        {%endfor%}
+    </ul>
+    {% include 'partials/paginator.html' %}
+    {% else %}
+    <p class="text-gray-800 md:text-lg h-screen">
+        {% if request.user.role == USER_ROLE.Admin %}
+         No reviews yet
+        {%else%}
+        No reviews yet. You can leave a review for your previous bookings
+        <a href="{% url 'booking' %}" class="text-blue-600 hover:underline font-semibold ml-1">
+            here
+        </a>
+        {%endif%}
+    </p>
+    {% endif %}
+</div>
+{%endblock%}

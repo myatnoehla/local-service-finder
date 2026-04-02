@@ -1,0 +1,133 @@
+<nav class="mt-4" >
+    {% if request.user.role == USER_ROLE.Admin %}
+    <!-- Admin Home -->
+    <a href="{% url 'admin-home' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'admin-home' %} bg-blue-800 text-white shadow{% endif %}">
+        Dashboard
+    </a>
+    {% else %}
+    <!-- User Home -->
+        {% if request.user.role == USER_ROLE.User %}
+            <a href="{% url 'user-home' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+                {% if request.resolver_match.url_name == 'user-home' %}bg-blue-800 text-white shadow{% endif %}">
+                Home
+            </a>
+        {% elif request.user.role == USER_ROLE.Provider %}
+            <a href="{% url 'provider-home' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+                {% if request.resolver_match.url_name == 'provider-home' %}bg-blue-800 text-white shadow{% endif %}">
+                Home
+            </a>
+        {% endif %}
+    {% endif %}
+
+    {% if request.user.role == USER_ROLE.Admin %}
+    <a href="{% url 'provider-requests' %}"
+        class="flex justify-between items-center px-4 py-2 hover:bg-blue-800 hover:text-white
+ {% if request.resolver_match.url_name == 'provider-requests' or request.resolver_match.url_name == 'admin-provider-detail'  %}bg-blue-800 text-white shadow{% endif %}">
+        <span>Providers</span>
+
+        <span class="flex space-x-1">
+            {% if pending_count > 0 %}
+            <span
+                class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-yellow-500 text-white text-xs font-semibold">
+                {{ pending_count }}
+            </span>
+            {% endif %}
+        </span>
+    </a>
+
+
+    {%endif%}
+
+    {% if request.user.role == USER_ROLE.User %}
+        <a href="{% url 'booking' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+                {% if request.path|slice:":9" == '/bookings' %}bg-blue-800 text-white shadow{% endif %}">
+            Bookings
+        </a>
+    {% elif request.user.role == USER_ROLE.Provider %}
+        <a href="{% url 'provider-booking' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+                {% if request.resolver_match.url_name == 'provider-booking' or request.resolver_match.url_name == 'active-service'%}bg-blue-800 text-white shadow{% endif %}">
+            Bookings
+        </a>
+    {% elif request.user.role == USER_ROLE.Admin %}
+        <a href="{% url 'admin-booking' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+                {% if request.resolver_match.url_name == 'admin-booking' or request.resolver_match.url_name == 'admin-booking-detail'%}bg-blue-800 text-white shadow{% endif %}">
+            Bookings
+        </a>
+    {% endif %}
+
+
+    {% if request.user.role == USER_ROLE.Provider %}
+    <a href="{% url 'provider-services' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'provider-services' or request.resolver_match.url_name == 'provider-service-detail' or request.resolver_match.url_name == 'provider-add-service' or request.resolver_match.url_name == 'edit-provider-service' %}bg-blue-800 text-white shadow{% endif %}">
+        Services
+    </a>
+    {% endif %}
+    {% if request.user.role == USER_ROLE.Admin %}
+    <a href="{% url 'admin-services' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'admin-services' or request.resolver_match.url_name == 'admin-add-service' or request.resolver_match.url_name == 'admin-service-detail' or request.resolver_match.url_name == 'admin-edit-service'  %}bg-blue-800 text-white shadow{% endif %}">
+        Services
+    </a>
+    <a href="{% url 'admin-user-management' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'admin-user-management' or request.resolver_match.url_name == 'admin-user-detail' %}bg-blue-800 text-white shadow{% endif %}">
+        Users
+    </a>
+    <a href="{%url 'admin-faq-list'%}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white {% if request.resolver_match.url_name == 'admin-faq-list' or request.resolver_match.url_name == 'admin-faq-add' or request.resolver_match.url_name == 'admin-faq-detail' or request.resolver_match.url_name == 'admin-faq-edit'  %}bg-blue-800 text-white shadow{% endif %}">
+           <!-- {% if request.resolver_match.url_name == 'admin-services'  %}bg-slate-400 text-white shadow{% endif %}"> -->
+        FAQ
+    </a>
+    {% endif %}
+
+    {% if request.user.role == USER_ROLE.User %}
+        <a href="{% url 'history' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+        {% if request.resolver_match.url_name == 'history' %}bg-blue-800 text-white shadow{% endif %}">
+        History
+        </a>
+        <a href="{% url 'user-review-list' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'user-review-create' or request.resolver_match.url_name == 'user-review-list' or request.resolver_match.url_name == 'user-review-edit'  %} bg-blue-800 text-white shadow{% endif %}">
+        Reviews
+        </a>
+    {% elif request.user.role == USER_ROLE.Provider %}
+        <a href="{% url 'provider-history' %}"
+        class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+        {% if request.resolver_match.url_name == 'provider-history' %}bg-blue-800 text-white shadow{% endif %}">
+        History
+        </a>
+    {% endif %}
+
+    {% if request.user.role == USER_ROLE.User %}
+    <a href="{% url 'user-profile' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+       {% if request.resolver_match.url_name == 'user-profile' %}bg-blue-800 text-white shadow{% endif %}">
+        Profile
+    </a>
+    {% elif request.user.role == USER_ROLE.Admin %}
+    <a href="{% url 'user-review-list' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+           {% if request.resolver_match.url_name == 'user-review-create' or request.resolver_match.url_name == 'user-review-list' or request.resolver_match.url_name == 'user-review-edit'  %} bg-blue-800 text-white shadow{% endif %}">
+        Reviews
+        </a>
+    <a href="{% url 'admin-profile' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+        {% if request.resolver_match.url_name == 'admin-profile' %}bg-blue-800 text-white shadow{% endif %}">
+        Profile
+    </a>
+    {% elif request.user.role == USER_ROLE.Provider %}
+    <a href="{% url 'provider-profile' %}" class="block px-4 py-2 hover:bg-blue-800 hover:text-white
+        {% if request.resolver_match.url_name == 'provider-profile' %}bg-blue-800 text-white shadow{% endif %}">
+        Profile
+    </a>
+    {% endif %}
+
+     <button type="button"
+        @click="$store.confirmModal.open('{% url 'logout' %}', 'Are you sure you want to logout?', 'post')"
+        class="w-full flex px-4 py-2 hover:bg-red-700 text-red-600 font-semibold hover:text-white justify-start cursor-pointer items-center gap-2">
+        <span>Logout</span>
+    </button>
+
+
+</nav>

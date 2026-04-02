@@ -1,0 +1,116 @@
+<form x-data="{
+        query: '',
+        lat: '',
+        lon: '',
+        showModal: false,
+        placeholders: [
+            'Write Something you want ...',
+            'Eg: plumber in Yangon with around 5 years experience',
+            'Eg: electrician for AC repair near Hlaing',
+            'Eg: cleaning service for office in downtown'
+        ],
+        placeholder: '',
+        typingIndex: 0,
+        textIndex: 0,
+        typePlaceholder() {
+            let currentText = this.placeholders[this.textIndex];
+            if (this.typingIndex <= currentText.length) {
+                this.placeholder = currentText.slice(0, this.typingIndex++);
+                setTimeout(() => this.typePlaceholder(), 60);
+            } else {
+                setTimeout(() => {
+                    this.typingIndex = 0;
+                    this.textIndex = (this.textIndex + 1) % this.placeholders.length;
+                    this.placeholder = '';
+                    this.typePlaceholder();
+                }, 1200);
+            }
+        },
+        getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        this.lat = pos.coords.latitude;
+                        this.lon = pos.coords.longitude;
+                    },
+                    (err) => {
+                        console.warn('Location denied:', err.message);
+                    }
+                );
+            }
+        }
+    }" x-init="typePlaceholder(); getLocation()"
+    @submit="if(query.trim().length > 0) { $refs.searchInput.value = query; $el.submit(); }"
+    class="mt-4 w-full flex items-center justify-between bg-white rounded-lg overflow-hidden" method="GET"
+    action="{% url 'provider-list' %}">
+
+    <div class="relative flex-1">
+        <input type="text" name="s" x-model="query" x-ref="searchInput"
+            class="flex-1 px-4 py-3 border border-gray-300 rounded-tl-lg rounded-bl-lg focus:outline-none focus:ring-2 focus:ring-blue-400 lg:text-lg w-full"
+            :placeholder="placeholder" @focus="if(window.innerWidth < 768) showModal = true" />
+
+        <!-- Clear button -->
+        <button type="button" x-show="query.length > 0" @click="query=''; $refs.searchInput.value='';"
+            aria-label="Clear search"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 cursor-pointer">
+            <span class="text-xl font-bold" x-cloak>&times;</span>
+        </button>
+    </div>
+
+    <!-- Hidden lat/lon fields -->
+    <input type="hidden" name="lat" :value="lat">
+    <input type="hidden" name="lon" :value="lon">
+
+    <button
+        class="bg-blue-700 text-white px-6 md:py-4 py-3 font-semibold hover:bg-blue-800 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        type="submit" :disabled="query.trim().length === 0"
+        @click="if(window.innerWidth < 768) { $event.preventDefault(); showModal = true }">
+        <span class="md:block hidden">Search</span>
+        <span class="md:hidden block">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="size-6 font-extrabold">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+        </span>
+    </button>
+
+    <!-- Mobile Modal -->
+    <div x-show="showModal" x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95" x-cloak
+        class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white w-11/12 max-w-md p-4 rounded-lg shadow-lg relative">
+
+            <!-- Close button -->
+            <button type="button" @click="showModal = false"
+                class="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl font-bold">
+                &times;
+            </button>
+
+            <!-- Modal title -->
+            <h2 class="text-lg font-semibold mb-3">Search Providers</h2>
+
+            <!-- Textarea for mobile modal -->
+            <textarea x-model="query" rows="4"
+                class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                :placeholder="placeholder"></textarea>
+
+            <!-- Action buttons -->
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" @click="showModal = false"
+                    class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    :disabled="query.trim().length === 0">
+                    Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+</form>

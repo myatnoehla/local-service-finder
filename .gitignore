@@ -1,0 +1,22 @@
+# Django
+db.sqlite3
+*.log
+local_settings.py
+.env
+media/*
+!media/static
+
+docker-compose.yml
+# Tailwind / Node.js
+node_modules/
+theme/static/*
+theme/__pycache__/
+__pycache__/
+
+# Tailwind build artifacts (compiled CSS/JS)
+theme/static/css/
+theme/static/js/
+theme/static/theme/css/
+theme/static/theme/js/
+.idea
+/staticfiles/

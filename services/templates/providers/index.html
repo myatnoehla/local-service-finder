@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Providers - Local Service Finder{% endblock %}
+
+{% block main_context %}
+<div class="mx-auto md:px-16 md:p-8 p-6 bg-white min-w-full">
+
+    <!-- Title & Search Bar -->
+    <div class="flex justify-between items-center md:mb-6 mb-3">
+        <a href="{% url 'index' %}">
+            {% include 'partials/page_title.html' with title="Providers" %}
+        </a>
+        <div class="flex md:flex-row flex-col md:items-center gap-2">
+            {% include 'partials/near_me_btn.html'%}
+            {% include 'partials/searchbar.html' with query=query action_url=request.path class="md:flex hidden"  %}
+        </div>
+    </div>
+    {% include 'partials/searchbar.html' with query=query action_url=request.path class="md:hidden flex"  %}
+
+    <!-- Info Boxes -->
+    <div class="space-y-3 mt-4">
+        {% include 'partials/semantic_info.html' %}
+        {% include 'partials/nearby_info.html' %}
+        {% if not request.GET.s and not request.GET.lat %}
+        <div class="md:text-lg text-sm text-gray-400 mb-2">
+            Discover skilled and professional providers dedicated to top-quality services. Choose the best provider for your needs.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Providers Grid -->
+<!-- Providers Grid -->
+<div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)">
+    
+    <!-- Loading placeholder -->
+    {%include 'providers/partials/skeleton_loader.html'%}
+
+    <!-- Real providers -->
+    <template x-if="!loading">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            {% for provider in page_obj %}
+                {% include 'core/partial/provider_card.html' %}
+            {% empty %}
+                {% include 'partials/not_found_text.html' with message="No Providers available for your search." %}
+            {% endfor %}
+        </div>
+    </template>
+
+</div>
+
+
+    <!-- Pagination -->
+    <div class="mt-8">
+        {% include 'partials/paginator.html' %}
+    </div>
+</div>
+{% endblock %}

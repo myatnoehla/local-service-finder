@@ -1,0 +1,118 @@
+{% extends "admin-base.html" %}
+{% block title %}Booking Details{% endblock %}
+{% block context-title %}Booking Details{% endblock %}
+
+{% block main_context %}
+<div class="w-full flex justify-start mb-2">
+    <a href="{% url 'booking' %}?page={{ request.GET.page }}"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+        Back
+    </a>
+</div>
+
+<div class="max-w-lg  p-6 bg-white rounded-2xl shadow-md border border-gray-200">
+
+    <div class="flex items-center gap-4 mb-6">
+        {%if booking.provider.user.profile_image%}
+        <img src="{% if booking.provider.user.profile_image%}{{ booking.provider.user.profile_image.url }}{% else %}{{ MEDIA_URL|escapejs }}static/default_service.png %}{% endif %}"
+            alt="{{ booking.provider.user.name }}" class="w-20 h-20 rounded-full object-cover">
+        {%else%}
+        <div class="w-20 h-20 rounded-full bg-gray-500 flex justify-center items-center">
+            <span class="text-xs text-white">No image</span>
+        </div>
+        {%endif%}
+        <div>
+            <h3 class="text-xl font-semibold">{{ booking.provider.user.name }}</h3>
+        </div>
+    </div>
+
+    <hr class="my-2 border-t border-gray-300">
+
+    <div class="space-y-2">
+        <p><strong>Service:</strong> {{booking.service.name }}</p>
+        <p><strong>Price per hour:</strong> {{ provider_service.price_per_hour }} MMK</p>
+        <p><strong>Status:</strong>
+            {% if booking.notified_expired %}
+                Expired
+            {% else %}
+                {{ booking.get_status_display }}
+            {% endif %}
+        </p>
+        {% if booking.cancellation_reason %}
+           <p><strong>Cancellation reason:</strong> {{ booking.cancellation_reason }}</p>
+        {% endif %}
+        {% if booking.location %}
+            <p><strong>Location:</strong> {{ booking.location }}</p>
+        {% endif %}
+        <p><strong>Preferred Time:</strong> {{ booking.preferred_time|date:"M d, Y h:i A" }}</p>
+        <p><strong>Actual Start Time:</strong>
+            {% if booking.start_time %}
+            {{ booking.start_time|date:"M d, Y h:i A" }}
+            {% else %}
+            Not started yet
+            {% endif %}
+        </p>
+
+        <p><strong>Actual End Time:</strong>
+            {% if booking.end_time %}
+            {{ booking.end_time|date:"M d, Y h:i A" }}
+            {% else %}
+            Not ended yet
+            {% endif %}
+        </p>
+
+        {% if booking.status == 2 and booking.total_fee %}
+        <p><strong>Duration:</strong> {{ booking.duration_hours }} hours</p>
+        <p><strong>Fee:</strong> {{ booking.total_fee }} MMK</p>
+        {% endif %}
+        {% if booking.notes %}
+        <p><strong>Notes:</strong> {{ booking.notes }}</p>
+        {% else %}
+        <p><strong>Notes:</strong> No Notes provided. </p>
+        {% endif %}
+
+        {% if booking.start_time is None and not booking.notified_expired and booking.verification_code %}
+        <p class="text-green-700 font-semibold"><strong>Start Code:</strong> {{ booking.verification_code }}</p>
+        {% elif booking.start_time is not None and booking.end_time is None and booking.verification_code %}
+        <p class="text-red-700 font-semibold"><strong>End Code:</strong> {{ booking.verification_code }}</p>
+        {% endif %}
+
+    </div>
+
+    <div class="mt-6 flex justify-between">
+
+        {% if booking.status == 0 %}
+        <button type="button"
+            @click.prevent="$store.cancelModal.open({{ booking.id }}, '{% url 'booking-cancel' booking.id %}')"
+            class="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-gray-600 transition">
+            Cancel
+        </button>
+        {% endif %}
+
+        <div x-show="$store.cancelModal.show" x-cloak x-transition
+            class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+            <div class="bg-white rounded-lg p-6 max-w-md w-fuCancelll shadow-lg border border-gray-200">
+                <h3 class="text-lg font-bold mb-2"> Booking</h3>
+                <p class="mb-4">Please enter a reason for cancellation:</p>
+
+                <form :action="$store.cancelModal.actionUrl" method="post">
+                    {% csrf_token %}
+                    <textarea name="reason" x-model="$store.cancelModal.reason" rows="3"
+                        class="w-full border-gray-300 border rounded-lg p-2 mb-4 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter cancellation reason..." required></textarea>
+
+                    <div class="flex justify-end gap-2">
+                        <button type="button" @click="$store.cancelModal.close()"
+                            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                            Close
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+                            Confirm Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

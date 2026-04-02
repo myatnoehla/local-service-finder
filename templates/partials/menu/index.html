@@ -1,0 +1,24 @@
+<nav class="bg-slate-50 text-black font-semibold fixed top-0 left-0 w-full z-50 border-b-1 border-b-gray-300"
+    x-data="{ open: false }">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-3">
+        <div class="flex items-center justify-between h-16">
+            <!-- Logo -->
+            <div class="flex items-center flex-shrink-0">
+                <a href="/" class="flex-shrink-0 md:text-2xl text-lg text-gray-800 font-extrabold ">
+                    <img src="{{ MEDIA_URL|escapejs }}static/logo.png" alt="Logo" class="h-16 w-16 inline-block">
+                    Service <span class="text-blue-600 italic">Links</span>
+                </a>
+                <div class="flex-shrink-0 ">
+
+                    {%include 'partials/explore_drop_down.html' %}
+                </div>
+            </div>
+
+            <!-- Desktop menu -->
+            {% include 'partials/menu/desktop_menu.html' %}
+        </div>
+    </div>
+
+    <!-- Mobile menu -->
+    {% include 'partials/menu/mobile_menu.html' %}
+</nav>

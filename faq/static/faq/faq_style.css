@@ -1,0 +1,173 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 0 20px;
+  background-color: #f7f9fc;
+  color: #333;
+}
+
+h1 {
+  font-size: 2.2rem;
+  border-bottom: 2px solid #0078d4;
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+  color: #222;
+}
+
+a {
+  color: #0078d4;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+p {
+  font-size: 1rem;
+  margin-bottom: 15px;
+}
+
+input[type="text"] {
+  padding: 8px 12px;
+  font-size: 1rem;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  transition: border-color 0.3s ease;
+  vertical-align: middle;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: #0078d4;
+}
+
+button {
+  padding: 8px 14px;
+  font-size: 1rem;
+  border: none;
+  background-color: #0078d4;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #005ea3;
+}
+
+ul {
+  list-style-type: disc;
+  padding-left: 20px;
+  margin-top: 15px;
+}
+
+li {
+  background-color: white;
+  margin-bottom: 10px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  font-size: 1rem;
+}
+
+li strong {
+  color: #0078d4;
+  margin-right: 6px;
+}
+
+li a {
+  font-weight: 600;
+  margin-left: 10px;
+  font-size: 0.9rem;
+}
+
+li a:hover {
+  color: #005ea3;
+}
+ /* Move Filter container content to right */
+.filter-container {
+  text-align: right;
+  margin-bottom: 15px;
+  font-weight: normal;
+}
+
+/* Style the search form and make it inline with filter container or below */
+form[method="get"] {
+  margin-bottom: 15px;
+}
+
+/* Remove default ul styles and spacing */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Each FAQ item uses flexbox to separate question/answer and actions */
+ul li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 0 4px rgba(0,0,0,0.1);
+}
+
+/* Left side: question and answer text */
+ul li strong {
+  font-weight: 700;
+}
+
+/* Group question and answer on the left */
+ul li > div.faq-text {
+  flex: 1; /* takes all space except actions */
+  margin-right: 20px;
+}
+
+/* Right side: actions container */
+ul li > div.faq-actions {
+  white-space: nowrap;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Style links for Edit, View, Delete */
+ul li > div.faq-actions a {
+  color: #007bff;
+  text-decoration: none;
+  margin-left: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* Hover effect */
+ul li > div.faq-actions a:hover {
+  background-color: #007bff;
+  color: white;
+  border-color: #0056b3;
+}
+
+/* Remove brackets - hide default brackets by not including them in HTML */
+.add-faq-link {
+    margin-bottom: 30px;
+}
+.faq-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* Limit to 3 lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%; /* Or any layout value */
+}

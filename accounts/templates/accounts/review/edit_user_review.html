@@ -1,0 +1,66 @@
+{% extends 'admin-base.html' %}
+
+{% block title %}Edit Review - Admin Panel{% endblock %}
+
+{% block context-title %}
+Edit Review
+{% endblock %}
+
+{% block main_context %}
+<div class="w-full flex justify-start mb-2">
+    <a href="{% url 'user-review-list' %}?page={{ request.GET.page }}"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+        Back
+    </a>
+</div>
+
+<div class="max-w-3xl mx-auto md:p-6 p-2 space-y-6">
+    <div class="bg-white border border-gray-300 rounded-lg shadow-md p-6">
+        <h1 class="md:text-xl text-lg font-semibold text-blue-800">
+            Review for {{ review.provider.user.name }}
+        </h1>
+        <h1 class="w-full text-gray-600 text-sm md:text-md">{{review.booking.service.name}}</h1>
+        <h1 class="w-full text-gray-500 text-xs md:text-sm">Booking date: {{ review.booking.preferred_time|date:"M d, Y h:i A" }}</h1>
+
+         <hr class="my-3 border-t border-gray-300">
+        <form method="POST" class="space-y-4" x-data="{submitting: false, loading: false }"
+    @submit="submitting = true; loading = true">
+            {% csrf_token %}
+
+            <!-- Rating -->
+            <div x-data="{ rating: {{ review.rating|default:0 }} }">
+                <label class="block text-md md:text-lg font-medium text-gray-700 mb-2">Rating</label>
+                <div class="flex space-x-2">
+                    <template x-for="star in [1,2,3,4,5]" :key="star">
+                        <svg @click="rating = star" :class="rating >= star ? 'text-yellow-400' : 'text-gray-300'"
+                            class="md:w-8 md:h-8 w-5 h-5 cursor-pointer transition-colors duration-200" fill="currentColor"
+                            viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.357 4.18a1 1 0 00.95.69h4.396c.969 0 
+             1.371 1.24.588 1.81l-3.562 2.587a1 1 0 00-.364 1.118l1.357 4.18c.3.921-.755 
+             1.688-1.54 1.118l-3.562-2.587a1 1 0 00-1.176 0l-3.562 2.587c-.785.57-1.84-.197-1.54-1.118
+             l1.357-4.18a1 1 0 00-.364-1.118L2.758 9.607c-.783-.57-.38-1.81.588-1.81h4.396a1 1 
+             0 00.95-.69l1.357-4.18z" />
+                        </svg>
+                    </template>
+                </div>
+                <!-- Hidden input for form -->
+                <input type="hidden" name="rating" x-model="rating">
+            </div>
+
+
+            <!-- Comment -->
+            <div>
+                <label for="id_comment" class="block md:text-lg text-md mb-2 font-medium text-gray-700">Comment</label>
+                {{ form.comment }}
+                {% if form.comment.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.comment.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-3">
+                {%include 'partials/base_button.html' with type="submit" label="Update Review"  loading_label="Updating..." class="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition" %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

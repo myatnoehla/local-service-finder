@@ -1,0 +1,90 @@
+{% extends "admin-base.html" %}
+{% block title %}Booking{% endblock %}
+{% block context-title %}Booking{% endblock %}
+
+{% block main_context %}
+<div class="max-w-xl p-6 bg-white rounded-2xl shadow-lg border border-gray-200">
+    <!-- User -->
+    <div class="flex items-center gap-4 mb-6">
+        {%if booking.user.profile_image %}
+        <img src="{% if booking.user.profile_image %}{{ booking.user.profile_image.url }}{% else %}{{ MEDIA_URL|escapejs }}static/default_service.png %}{% endif %}"
+             alt="{{ booking.user.name }}" class="w-20 h-20 rounded-full object-cover">
+    {%else%}
+        <div class="w-20 h-20 rounded-full bg-gray-500 flex justify-center items-center">
+            <span class="text-xs text-white">No image</span>
+        </div>
+    {%endif%}
+        <div>
+            <h3 class="text-xl font-semibold">{{ booking.user.name }}</h3>
+        </div>
+    </div>
+
+    <!-- Service Info -->
+    <div>
+        <p class="text-gray-700"><span class="font-semibold">Service:</span> {{ booking.service.name }}</p>
+        <p class="text-gray-700"><span class="font-semibold">Preferred:</span> {{ booking.preferred_time|date:"M d, Y h:i A" }}</p>
+        {% if booking.location%}
+            <p class="text-gray-700"><span class="font-semibold">Location:</span> {{ booking.location }}</p>
+        {% endif %}
+        {% if booking.notes %}
+            <p class="text-gray-600"><span class="font-semibold">Notes:</span> {{ booking.notes }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Actions -->
+    <div class="space-y-4">
+        {% if booking.status == 1 and not booking.notified_expired and booking.start_time is None %}
+            <!-- START SERVICE -->
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="page" value="{{ request.GET.page }}">
+                <label for="verification_code" class="block mt-1 font-semibold text-gray-700 mb-1">
+                    Enter Start Code from User
+                </label>
+                <input type="text" name="verification_code" id="verification_code"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300"
+                       placeholder="START_XXXXXX" required>
+                <button type="submit" name="start"
+                    class="w-full mt-3 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                    Start Service
+                </button>
+            </form>
+
+        {% elif booking.status == 1 and booking.start_time is not None and booking.end_time is None %}
+            <!-- END SERVICE -->
+            <form method="post">
+                {% csrf_token %}
+                <label for="verification_code" class="block  mt-1 font-semibold text-gray-700 mb-1">
+                    Enter End Code from User
+                </label>
+                <input type="text" name="verification_code" id="verification_code"
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-300"
+                       placeholder="END_XXXXXX" required>
+                <button type="submit" name="end"
+                    class="w-full mt-3 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                    End Service
+                </button>
+            </form>
+            <p class="text-gray-500 mt-2">Started at: <span class="font-medium">{{ booking.start_time|date:"Y-m-d H:i" }}</span></p>
+
+        {% elif booking.end_time %}
+            <!-- COMPLETED -->
+            <div class="text-gray-700">
+                <p><span class="font-semibold">Started:</span> {{ booking.start_time|date:"Y-m-d H:i" }}</p>
+                <p><span class="font-semibold">Ended:</span> {{ booking.end_time|date:"Y-m-d H:i" }}</p>
+                <p><span class="font-semibold">Duration:</span> {{ booking.duration_hours }} hours</p>
+                <p><span class="font-semibold">Fee:</span> {{ booking.total_fee }} MMK</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Back -->
+    <div class="pt-5">
+        <a href="{% url 'provider-booking' %}?page={{ page }}"
+           class="px-4 py-2 rounded-lg bg-gray-500 text-white hover:bg-gray-600 transition">
+            Back
+        </a>
+    </div>
+</div>
+
+{% endblock %}

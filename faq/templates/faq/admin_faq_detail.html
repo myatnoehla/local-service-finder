@@ -1,0 +1,32 @@
+{% extends "admin-base.html" %}
+{% block title %}Faq - Service Links Admin{% endblock %}
+{% block context-title %}FAQ Detail{% endblock %}
+{% block main_context %}
+<div class="w-full flex justify-start mb-2">
+    <a href="{% url 'admin-faq-list' %}?page={{ request.GET.page }}"
+        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+        Back
+    </a>
+</div>
+
+<div class="w-full border border-gray-300 shadow p-6 rounded-lg mb-2">
+    <h1 class="md:text-2xl text-lg text-gray-800 font-semibold">Question</h1>
+    <hr class="my-2 border-t border-gray-300">
+    <p class="md:text-lg text-gray-700 p-2">
+        {{faq.question}}
+    </p>
+
+    <h1 class="md:text-2xl text-lg text-gray-800 font-semibold mt-5">Answer</h1>
+    <hr class="my-2 border-t border-gray-300">
+    <p class="md:text-lg text-gray-700 p-2">
+        {{faq.answer}}
+    </p>
+<hr class="my-2 border-t border-gray-300">
+    <div class="flex justify-end mt-4">
+        <a href="{% url 'admin-faq-edit' faq.id %}" class="font-lg rounded hover:bg-blue-700 cursor-pointer px-5 py-1 bg-blue-800 text-blue-100">
+            Edit
+        </a>
+    </div>
+</div>
+
+{%endblock%}

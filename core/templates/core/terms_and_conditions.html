@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Terms and Conditions - Local Service Finder{% endblock %}
+{% block main_context %}
+
+<div class="max-w-4xl mx-auto py-6 px-6">
+    <a href="{%url 'index' %}" class="flex gap-1 items-center mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+        </svg>
+        <h1 class="md:text-4xl text-2xl font-bold text-gray-800">Terms & Conditions</h1>
+    </a>
+
+
+
+    <div class="bg-white shadow-lg rounded-lg p-8 space-y-8">
+        <!-- Section 1 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">1. Acceptance of Terms</h2>
+            <p class="text-gray-600 leading-relaxed">
+                By accessing and using our services, you accept and agree to be bound by the terms and provision
+                of this agreement. If you do not agree to abide by these terms, please do not use our services.
+            </p>
+        </section>
+
+        <!-- Section 2 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">2. Services</h2>
+            <p class="text-gray-600 leading-relaxed">
+                We connect users with service providers through our platform. While we aim to ensure accuracy and
+                reliability, we are not responsible for any disputes, damages, or issues that may arise between
+                users and providers.
+            </p>
+        </section>
+
+        <!-- Section 3 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">3. User Responsibilities</h2>
+            <p class="text-gray-600 leading-relaxed">
+                You agree to use our platform for lawful purposes only. You must not engage in any conduct that
+                may damage, disable, or impair the functionality of our platform or services.
+            </p>
+        </section>
+
+        <!-- Section 4 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">4. Privacy Policy</h2>
+            <p class="text-gray-600 leading-relaxed">
+                Your privacy is important to us. Please review our Privacy Policy to understand how we collect,
+                use, and protect your personal information.
+            </p>
+        </section>
+
+        <!-- Section 5 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">5. Limitation of Liability</h2>
+            <p class="text-gray-600 leading-relaxed">
+                We are not liable for any direct, indirect, incidental, or consequential damages that may result
+                from the use or inability to use our services, including any loss of data or profits.
+            </p>
+        </section>
+
+        <!-- Section 6 -->
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-3">6. Changes to Terms</h2>
+            <p class="text-gray-600 leading-relaxed">
+                We reserve the right to update these Terms & Conditions at any time. Updates will be posted on
+                this page, and your continued use of the services constitutes acceptance of the new terms.
+            </p>
+        </section>
+    </div>
+    </div>
+
+    {%endblock%}

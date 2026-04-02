@@ -1,0 +1,13 @@
+ <div class="relative rounded-lg overflow-hidden shadow-md group h-64 cursor-pointer">
+      {% if service.service_img %}
+      <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+        style="background-image: url('{{ service.service_img.url }}')"></div>
+      {% else %}
+      <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+        style="background-image: url('{{ STATIC_URL }}images/default_service.png')"></div>
+      {% endif %}
+      <div class="absolute inset-0 bg-black/60 flex flex-col justify-end p-4 text-white">
+        <h3 class="text-xl font-bold">{{ service.name }}</h3>
+        <p class="text-sm mt-1 line-clamp-3">{{ service.description }}</p>
+      </div>
+    </div>

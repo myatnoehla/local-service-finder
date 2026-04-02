@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Home - Local Service Finder{% endblock %}
+
+{% block main_context %}
+<div x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)">
+
+<!-- search bar jumbotron -->
+<div class="md:text-center md:p-8 p-6 bg-white flex md:justify-center pb-7">
+  <div class="w-full md:w-3/4 flex flex-col items-start mt-8 px-4 md:px-0">
+    <h1 class="font-semibold text-2xl sm:text-3xl md:text-5xl md:mb-3">Find the perfect </h1>
+    <h1 class="font-semibold text-2xl sm:text-3xl md:text-5xl"><span class="text-blue-800">Service Provider</span> for you!</h1>
+    <p class="md:mt-6 mt-3 text-base md:text-lg text-gray-600">
+      Search for local service providers using our intelligent search. Just type what you need!
+    </p>
+
+    <!-- Vector Search Bar -->
+    {% include 'core/partial/vector_search.html'%}
+
+    {% if featured_services %}
+    <p class="mt-5 mb-10 text-gray-400 text-sm md:text-base">
+      Popular:
+      {% for service in featured_services|slice:":4" %}
+      {{ service.name }}{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+      {% if featured_services|length > 4 %}...{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Service Carousel -->
+<div class="md:block hidden">
+  {% include 'core/partial/service_carousel.html'%}
+</div>
+
+<!-- Featured Services card -->
+<div class="mx-auto md:p-16 p-8 bg-gray-800 min-w-full text-white">
+  <div class="flex justify-between items-center mb-4">
+    {% include 'partials/page_title.html' with title="Featured Services" class="text-white"%}
+    <a href="{% url 'service-list'%}" class="text-gray-400 hover:underline md:text-lg">View All</a>
+  </div>
+  <p class="text-white mb-6 md:text-lg">
+    Explore our top-rated services handpicked for you.
+  </p>
+
+  <!-- Featured Services Loader -->
+ {%include 'core/partial/loader/service_skeleton_loader.html' %}
+
+  <!-- Actual Featured Services -->
+  <template x-if="!loading">
+    {% if featured_services %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for service in featured_services|slice:":4" %}
+          {% include 'partials/service_card.html' %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include 'partials/not_found_text.html' with message="No featured services available" %}
+    {% endif %}
+  </template>
+</div>
+
+<!-- Provider Card -->
+<div class="mx-auto md:p-16 p-8 bg-white min-w-full">
+  <div class="flex justify-between items-center">
+    {% include 'partials/page_title.html' with title="Providers" %}
+    <a href="{% url 'provider-list'%}" class="text-gray-400 hover:underline md:text-lg">View All</a>
+  </div>
+  <p class="text-gray-600 mb-6 md:text-lg">
+    Discover skilled and professional service providers.
+  </p>
+
+  <!-- Providers Loader -->
+ {%include 'core/partial/loader/provider_skeleton_loader.html' %}
+
+  <!-- Actual Providers -->
+  <template x-if="!loading">
+    {% if providers %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 auto-rows-fr">
+        {% for provider in providers|slice:":4" %}
+          {% include 'core/partial/provider_card.html'%}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include 'partials/not_found_text.html' with message="No provider available at the moment." %}
+    {% endif %}
+  </template>
+</div>
+
+<hr class="my-6 border-t border-gray-300">
+
+<!-- Review card -->
+<div class="mx-auto md:p-16 p-8 bg-white min-w-full">
+  <div class="flex justify-between items-center mb-4">
+    {% include 'partials/page_title.html' with title="Users Reviews" %}
+  </div>
+  <p class="text-gray-600 mb-6 md:text-lg">
+    See what our users have to say!
+  </p>
+
+  <!-- Reviews Loader -->
+   {%include 'core/partial/loader/review_skeleton_loader.html' %}
+
+
+  <!-- Actual Reviews -->
+  <template x-if="!loading">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for review in top_reviews %}
+        {% include 'core/partial/review_card.html'%}
+      {% empty %}
+        {% include 'partials/not_found_text.html' with message="No Review available at the moment." %}
+      {% endfor %}
+    </div>
+  </template>
+</div>
+
+</div>
+{% endblock %}

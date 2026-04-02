@@ -1,0 +1,16 @@
+<div class="flex md:space-x-8 items-center w-full justify-end">
+    {% if user.is_authenticated %}
+    {% include 'partials/admin-dropdown.html' %}
+    {%else%}
+    <div class="md:hidden block">
+        {% include 'partials/register_dropdown.html' %}
+    </div>
+    <div class="md:flex justify-between items-center gap-6 hidden">
+        <a href="{% url 'login' %}" class="hover:text-gray-300">Login</a>
+        <a href="{%url 'provider-register'%}" class="hover:text-gray-300">
+            {% include 'partials/provider_login_button.html' %}
+        </a>
+    </div>
+
+    {% endif %}
+</div>

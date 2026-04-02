@@ -1,0 +1,30 @@
+<span class="sm:hidden block">
+    {%if action == 'view' %}
+        {% include 'icons/view_icon.html' with class='w-5 h-5'%}
+    {% elif action == 'edit' %}
+        {% include 'icons/edit_icon.html' with class='w-5 h-5'%}
+    {% elif action == 'delete' %}
+        {% include 'icons/delete_icon.html' with class='w-5 h-5'%}
+    {% elif action == 'cancel' %}
+        {% include 'icons/cancel_icon.html' with class='w-5 h-5'%}
+    {% elif action == 'remove' %}
+        {% include 'icons/remove_icon.html' with class='w-5 h-5'%}
+    {% elif action == 'review' %}
+        {% include 'icons/review_icon.html' with class='w-5 h-5'%}
+    {% endif %}
+</span>
+<span class="sm:block hidden">
+    {%if action == 'view' %}
+        View
+    {% elif action == 'edit' %}
+        Edit
+    {% elif action == 'delete' %}
+        Delete
+    {% elif action == 'cancel' %}
+        Cancel
+    {% elif action == 'review' %}
+        Leave Review
+     {% elif action == 'remove' %}
+        Remove
+    {% endif %}
+</span>

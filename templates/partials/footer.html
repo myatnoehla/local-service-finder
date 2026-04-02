@@ -1,0 +1,52 @@
+<footer class="bg-gray-900 text-gray-200 pt-10 pb-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <!-- About Section -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">About Us</h3>
+      <p class="text-gray-400 text-sm">
+        We connect you with trusted service providers in your area. Quality and reliability are our top priorities.
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">Quick Links</h3>
+      <ul class="space-y-2">
+        <li><a href="{% url 'index' %}" class="hover:text-white transition-colors">Home</a></li>
+        <li><a href="{% url 'service-list' %}" class="hover:text-white transition-colors">Services</a></li>
+        <li><a href="{% url 'provider-list' %}" class="hover:text-white transition-colors">Providers</a></li>
+        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+      </ul>
+    </div>
+
+    <!-- Support -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">Support</h3>
+      <ul class="space-y-2">
+        <li><a href="{% url 'faq-index' %}" class="hover:text-white transition-colors">FAQ</a></li>
+        <li><a href="{% url 'terms-and-conditions' %}" class="hover:text-white transition-colors">Terms & Conditions</a></li>
+        <!-- <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li> -->
+      </ul>
+    </div>
+
+    <!-- Contact Info -->
+    <div>
+      <h3 class="text-xl font-semibold mb-4">Contact</h3>
+      <p class="text-gray-400 text-sm">123 Main Street, Yangon, Myanmar</p>
+      <p class="text-gray-400 text-sm">Email: info@example.com</p>
+      <p class="text-gray-400 text-sm">Phone: +95 9 123 456 789</p>
+      <div class="flex space-x-3 mt-3">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.876v-6.987h-2.54v-2.889h2.54V9.845c0-2.507 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.242 0-1.63.771-1.63 1.562v1.875h2.773l-.443 2.889h-2.33v6.987C18.343 21.128 22 16.991 22 12z"/></svg>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557a9.94 9.94 0 01-2.828.775 4.932 4.932 0 002.165-2.724c-.951.555-2.005.959-3.127 1.184a4.916 4.916 0 00-8.384 4.482A13.939 13.939 0 011.671 3.149a4.916 4.916 0 001.523 6.574 4.897 4.897 0 01-2.229-.616c-.054 2.28 1.581 4.415 3.949 4.89a4.934 4.934 0 01-2.224.084 4.918 4.918 0 004.588 3.417A9.867 9.867 0 010 19.54a13.905 13.905 0 007.548 2.212c9.057 0 14.01-7.514 14.01-14.01 0-.213-.005-.425-.014-.636A10.025 10.025 0 0024 4.557z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-8 border-t border-gray-700 pt-4 text-center text-gray-400 text-sm">
+    &copy; 2025 ServiceLinks. All rights reserved.
+  </div>
+</footer>

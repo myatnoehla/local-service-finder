@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Register - Local Service Finder{% endblock %}
+{% block main_context %}
+
+<div class="flex justify-center items-start min-h-screen">
+
+    <div class="w-full lg:w-1/2 flex items-center justify-center bg-white p-6">
+        <form method="POST" class="w-full max-w-md bg-white p-6 sm:p-8 rounded-lg shadow-md border border-gray-200"  x-data="{submitting: false, loading: false }" @submit="loading = true">
+            {% csrf_token %}
+            <h2 class="text-2xl font-semibold text-center mb-6">Register</h2>
+
+            <!-- Name -->
+            <div class="mb-4">
+                <label for="{{ form.name.id_for_label }}" class="block text-gray-700 font-medium mb-2">Name</label>
+                {{ form.name}}
+                {% if form.name.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Email -->
+            <div class="mb-4">
+                <label for="{{ form.email.id_for_label }}" class="block text-gray-700 font-medium mb-2">Email</label>
+                {{ form.email}}
+                {% if form.email.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.email.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Phone Number -->
+            <div class="mb-4">
+                <label for="{{ form.phone_no.id_for_label }}" class="block text-gray-700 font-medium mb-2">Phone
+                    Number</label>
+                {{ form.phone_no}}
+                {% if form.phone_no.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.phone_no.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-6">
+                <label for="{{ form.password1.id_for_label }}"
+                    class="block text-gray-700 font-medium mb-2">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.password1.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-6">
+                <label for="{{ form.password2.id_for_label }}" class="block text-gray-700 font-medium mb-2">Confirm
+                    Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}
+                <p class="text-red-600 text-sm mt-1">{{ form.password2.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {%if NEED_VERIFICATION %}
+             {%include 'partials/base_button.html' with type="submit" label="Register" loading_label="Verification email send.."%}
+            {%else%}
+            {%include 'partials/base_button.html' with type="submit" label="Register" loading_label="Registering.."%}
+            {%endif%}
+
+            <p class="text-center text-gray-600 mt-4">
+                Already have an account?
+                <a href="{% url 'login' %}" class="text-blue-600 hover:underline">Login</a>
+            </p>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

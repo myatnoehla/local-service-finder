@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+{% load static tailwind_tags %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ MEDIA_URL|escapejs }}static/logo.png">
+    <title>{% block title %}Local Service Finder{% endblock %}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {% tailwind_css %}
+</head>
+
+<style>
+    [x-cloak] {
+        display: none !important;
+    }
+</style>
+
+<body class="min-h-screen">
+    <div x-data="{ open: false }" class="flex">
+        <!-- Sidebar -->
+        <div :class="open ? 'translate-x-0' : '-translate-x-full'" class="fixed z-30 inset-y-0 left-0 w-64 bg-slate-100 transition-transform duration-200 ease-in-out shadow
+            flex flex-col min-h-screen
+            lg:translate-x-0 lg:static lg:inset-0" x-cloak>
+
+            <!-- Sidebar Header -->
+            <div class="flex items-center px-4 py-4 bg-white shadow border-b-2 border-gray-200 lg:justify-between">
+                <a href="{% url 'index' %}" class="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-black" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+
+                    <span class="flex items-center text-lg font-bold ml-2 flex-wrap">
+                        Service <span class="text-blue-600 italic ml-1">Links</span>
+                        <span
+                            class="ml-2 px-3 py-1 rounded-full bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">
+                            {{request.user.get_role_display}}</span>
+                    </span>
+                </a>
+                <button @click="open = false" class="ml-auto lg:hidden text-gray-400 hover:text-gray-800">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Sidebar Items -->
+            {% include 'partials/sidebar-items.html' %}
+
+
+
+        </div>
+
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col max-h-screen overflow-scroll">
+            <!-- Mobile Header -->
+            <header class="flex items-center justify-between px-4 py-4 bg-gray-100 lg:hidden">
+                <button @click="open = !open" class="text-gray-700 hover:text-gray-900">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <a href="{% url 'index' %}" class="flex items-center">
+                    <span class="flex items-center text-lg font-bold ml-2 flex-wrap">
+                        Service <span class="text-blue-600 italic ml-1">Links</span>
+                        <span
+                            class="ml-2 px-3 py-1 rounded-full bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">
+                            {{request.user.get_role_display}}</span>
+                    </span>
+                </a>
+
+
+            </header>
+
+            <!-- Page Content -->
+            <main class="p-8 flex-1">
+                <div class="flex justify-between items-center">
+                    <h1 class="md:text-3xl text-2xl font-bold text-gray-600 pb-5">
+                        {% block context-title %} Admin Panel Context Title{% endblock %}
+                    </h1>
+
+                    <!-- noti button -->
+                    {% if not request.user.role == USER_ROLE.Admin %}
+                    {%if request.user.role == USER_ROLE.Provider %}
+                    <a href="{% url 'provider-home' %}">{%include 'partials/noti_icon.html'%} </a>
+                    {% else %}
+                    <a href="{% url 'user-home' %}">{%include 'partials/noti_icon.html'%} </a>
+                    {% endif %}
+                    {%endif%}
+                </div>
+
+                <hr class="text-gray-400 pb-5">
+                {% block main_context %}
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+    {% include "partials/alert.html" %}
+    {% include "partials/confirm-modal.html" %}
+</body>
+
+<!-- Script for reusable modal -->
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.store('confirmModal', {
+            show: false,
+            actionUrl: '',
+            message: '',
+            method: 'post',
+            open(actionUrl, message, method = 'post') {
+                this.actionUrl = actionUrl;
+                this.message = message;
+                this.method = method;
+                this.show = true;
+            },
+            close() {
+                this.show = false;
+            }
+        })
+
+        Alpine.store('cancelModal', {
+            show: false,
+            bookingId: null,
+            reason: '',
+            actionUrl: '',
+            open(bookingId, actionUrl) {
+                this.bookingId = bookingId;
+                this.actionUrl = actionUrl;
+                this.show = true;
+            },
+            close() {
+                this.show = false;
+                this.bookingId = null;
+                this.reason = '';
+            }
+        });
+    })
+</script>
+
+
+<!-- Leaflet CSS/JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Leaflet Locate Control -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
+<script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+
+</html>

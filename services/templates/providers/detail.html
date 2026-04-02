@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ provider.name }} - Provider Detail{% endblock %}
+
+{% block main_context %}
+<div class="mx-auto md:px-16 p-8 bg-white min-w-full">
+    <div class="flex justify-between items-center mb-6">
+        {% include 'partials/back_button.html' with url='provider-list' %}
+        {% if request.user.role == USER_ROLE.User %}
+        {% include 'partials/booking_button.html' with url='booking' %}
+        {% elif request.user.role == USER_ROLE.Provider %}
+        {% include 'partials/booking_button.html' with url='provider-booking' %}
+        {% endif %}
+
+    </div>
+    <div class="md:flex md:gap-12">
+        <!-- Left: Profile Image -->
+        <div class="md:w-1/3 w-full">
+            {% if provider.profile_image %}
+            <img src="{{ provider.profile_image.url }}" alt="{{ provider.name }}"
+                class="md:w-64 w-full mb-4 h-64 object-cover rounded-lg border border-gray-300 shadow-sm" />
+            {% else %}
+            <p class="italic w-64 h-64 bg-gray-300 text-gray-800 flex justify-center items-center">
+                No image available.
+            </p>
+            {% endif %}
+            {% if request.user.is_authenticated and request.user.role == USER_ROLE.User %}
+            <div class="mt-4" x-data>
+                <button @click="
+                        fetch(`/chat/start/{{ provider.id }}/`, {
+                            method: 'POST',
+                            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.room_id) {
+                                $store.chat.open = true
+                                $store.chat.conversationOpen = true
+                                $store.chat.roomId = data.room_id
+                                $store.chat.providerName = '{{ provider.name }}'
+                            }
+                        })
+                        .catch(err => console.error('Start chat error:', err))
+                    "
+                    class="cursor-pointer bg-blue-800 text-white px-4 py-2 rounded-md font-medium text-sm hover:bg-blue-700 transition shadow">
+                    ✉︎ Chat with this Provider
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Provider Info -->
+        <div class="w-full flex flex-col justify-start">
+            <!-- Name -->
+            <div class="flex justify-between items-center mb-4">
+                {% include 'partials/page_title.html' with title=provider.name %}
+            </div>
+
+            <!-- Email & Contact -->
+            <p class="text-gray-600 mb-2"><strong>Email:</strong> {{ provider.email }}</p>
+            {% if provider.phone_no %}
+            <p class="text-gray-600 mb-4"><strong>Phone:</strong> {{ provider.phone_no }}</p>
+            {% endif %}
+
+            <!-- service area-->
+
+            {% if provider.serviceprovider.service_area %}
+            <p class="text-gray-700 mb-4"><strong>Service Area: </strong>{{ provider.serviceprovider.service_area }}</p>
+            {% endif %}
+            <!-- Bio -->
+            {% if provider.serviceprovider.bio %}
+            <strong>Bio:</strong>
+            <p class="text-gray-700 mb-4">{{ provider.serviceprovider.bio }}</p>
+            {% endif %}
+
+            <!-- Rating -->
+            {%if not provider.serviceprovider.average_rating == 0 %}
+            <div class="flex items-center mb-4">
+                <span class="text-yellow-400 mr-2">★</span>
+                <span class="font-semibold text-yellow-400">
+                    {{ provider.serviceprovider.average_rating|default:"0"}}/5
+                </span>
+            </div>
+            {%else%}
+                <div class="text-yellow-400 text-sm">No Reviews yet</div>
+            {%endif%}
+
+            <hr class="my-3 border-t border-gray-300">
+            <!-- Services as badges -->
+            <h3 class="text-lg font-semibold mb-5 ">Services Offered:</h3>
+            <div class="flex flex-wrap gap-2 mb-6">
+                {% for ps in services %}
+                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
+                    {{ ps.service.name }}
+                </span>
+                {% empty %}
+                <p class="text-gray-500 italic">No services listed.</p>
+                {% endfor %}
+            </div>
+            <hr class="my-3 border-t border-gray-300">
+            <h3 class="text-lg font-semibold mb-5 ">Book Services:</h3>
+            <div class="flex flex-wrap gap-3 mt-3">
+                {% for ps in services %}
+                {% if not request.user.is_authenticated or request.user.role == USER_ROLE.User %}
+                <a href="{% url 'booking-create' provider.id %}?service={{ ps.service.id }}&next=provider-detail&next_id={{ provider.id }}"
+                    class="bg-blue-600 text-white px-4 py-2 rounded-md font-medium text-sm hover:bg-blue-700 transition shadow">
+                    Book {{ ps.service.name }}
+                </a>
+                {%endif%}
+
+                {% empty %}
+                <p class="text-gray-500 italic">No services available for booking.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <hr class="mt-6 border-t border-gray-300">
+    <!-- Reviews Section -->
+    <div class="mt-12">
+        {% include 'partials/page_title.html' with title="Reviews" %}
+        {% for review in page_obj %}
+        <div class="bg-gray-50 p-4 rounded-lg shadow mb-4 flex gap-4">
+            <div class="flex-shrink-0">
+                {%if review.user.profile_image %}
+                <img src="{{ review.user.profile_image.url }}" alt="{{ review.user.name }}"
+                    class="w-20 h-20 rounded-full object-cover border border-gray-300">
+                {%else%}
+                <div class="w-20 h-20 bg-gray-300 rounded-full flex justify-center items-center">
+                    <span class="text-gray-500 text-xs">No Image</span>
+                </div>
+                {%endif%}
+            </div>
+            <div class="flex-1">
+                <p class="font-semibold">{{review.user.name}}</p>
+                <p class="text-gray-500 text-sm">Service Area: {{review.booking.location}}</p>
+
+                <div class="flex mt-1 space-x-1">
+                    {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= review.rating %} <span class="text-yellow-400">★</span>
+                        {% else %}
+                        <span class="text-gray-300">★</span>
+                        {% endif %}
+                        {% endfor %}
+                </div>
+                {%include 'partials/review_comment_collapse.html' with review=review %}
+                <p class="text-gray-500 text-sm">Booking date: {{ review.booking.preferred_time|date:"M d, Y h:i A" }}
+                </p>
+            </div>
+        </div>
+        {% empty %}
+        {%include 'partials/not_found_text.html' with message="No reviews yet for this provider." %}
+        {% endfor %}
+    </div>
+    <!-- Pagination -->
+    <div class="mt-8">
+        {% include 'partials/paginator.html' %}
+    </div>
+</div>
+{% endblock %}

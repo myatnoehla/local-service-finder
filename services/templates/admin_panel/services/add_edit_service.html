@@ -1,0 +1,100 @@
+{% extends 'admin-base.html' %}
+{% block title %}{{ is_edit|yesno:"Edit Service,Add Service" }} - Admin Panel{% endblock %}
+{% block context-title %}{{ is_edit|yesno:"Edit Service,Add Service" }}{% endblock %}
+
+{% block main_context %}
+<div class="w-full flex justify-start">
+  <a href="{% url 'admin-services' %}"
+    class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 text-gray-800 text-center block">
+    Back
+  </a>
+</div>
+<div class="flex flex-col items-center mt-6 space-y-6">
+
+  <form method="post" enctype="multipart/form-data"
+    class="w-full max-w-lg bg-white border border-gray-300 rounded-lg shadow-lg p-8 space-y-6"
+    x-data="{ submitting: false, loading: false }"
+    @submit="submitting = true; loading = true">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div>
+      {% if field.name == 'is_featured' %}
+      <div class="flex items-center space-x-2">
+        {{ field }}
+        <label for="{{ field.id_for_label }}" class="text-gray-700 font-medium">
+          {{ field.label }}
+        </label>
+      </div>
+
+      {% elif field.name == 'service_img' %}
+      <label for="{{ field.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+        {{ field.label }}
+      </label>
+
+      <div x-data="imagePreview()" class="mb-4">
+        <template x-if="imageUrl && !shouldClear">
+          <img :src="imageUrl" alt="Selected Image Preview"
+            class="w-32 h-32 object-cover rounded border border-gray-300 shadow-sm mb-4" />
+        </template>
+
+        {% if form.instance.service_img and form.instance.service_img.name %}
+        <div class="flex items-center space-x-2 mb-2">
+          <input type="checkbox" name="{{ field.name }}-clear" id="{{ field.name }}-clear_id" x-model="shouldClear"
+            class="rounded text-blue-600 focus:ring-blue-500">
+          <label for="{{ field.name }}-clear_id" class="text-gray-700 font-medium">
+            Clear image
+          </label>
+        </div>
+        {% endif %}
+        <input type="file" id="{{ field.id_for_label }}" name="{{ field.name }}" @change="fileChosen" accept="image/*"
+          class="block w-full text-sm text-gray-500
+                          file:mr-4 file:py-2 file:px-4
+                          file:rounded file:border-0
+                          file:text-sm file:font-semibold
+                          file:bg-blue-50 file:text-blue-700
+                          hover:file:bg-blue-100">
+      </div>
+
+      {% else %}
+      <label for="{{ field.id_for_label }}" class="block text-gray-700 font-medium mb-2">
+        {{ field.label }}
+      </label>
+
+      {{ field }}
+      {% endif %}
+
+      {% if field.help_text %}
+      <p class="text-sm text-gray-500 mt-1">{{ field.help_text }}</p>
+      {% endif %}
+      {% for error in field.errors %}
+      <p class="text-sm text-red-600 mt-1">{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    {%include 'partials/base_button.html' with type="submit" label=is_edit|yesno:"Update Service,Add Service"  loading_label=is_edit|yesno:"Updating...,Adding..."  %}
+  </form>
+</div>
+
+<script>
+  function imagePreview() {
+    return {
+      imageUrl: '{% if form.instance.service_img and form.instance.service_img.name %}{{ form.instance.service_img.url }}{% endif %}',
+      shouldClear: false,
+      fileChosen(event) {
+        this.shouldClear = false;
+        const file = event.target.files[0];
+        if (file) {
+          this.imageUrl = URL.createObjectURL(file);
+        } else {
+          this.imageUrl = '{% if form.instance.service_img and form.instance.service_img.name %}{{ form.instance.service_img.url }}{% endif %}';
+        }
+      },
+      init() {
+        this.shouldClear = document.getElementById('{{ form.service_img.name }}-clear_id')?.checked || false;
+      }
+    }
+  }
+</script>
+{% endblock %}

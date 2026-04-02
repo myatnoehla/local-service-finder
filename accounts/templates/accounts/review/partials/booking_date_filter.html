@@ -1,0 +1,61 @@
+<div class="relative" x-data="{ open: false }">
+    <!-- Dropdown Button (Icon Only) -->
+    <button @click="open = !open"
+        class="flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-all duration-200 focus:outline-none group px-3 py-2 bg-blue-800 text-white rounded gap-2">
+        <!-- Filter Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+        </svg> Filter
+
+
+    </button>
+
+    <!-- Dropdown Menu -->
+    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-200 transform origin-top"
+        x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-150 transform origin-top"
+        x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
+        @click.away="open = false"
+        class="absolute right-0 top-full mt-2 px-6 py-3 bg-white border border-gray-200 rounded-lg shadow-lg py-2">
+        <div>
+            <span class="text-gray-600">Booking date</span>
+            <hr class="my-2 border-t border-gray-300">
+
+            <form method="GET" class="flex flex-col gap-2">
+                <label class="text-gray-700 font-medium">From:</label>
+                <input type="date" name="date_from" value="{{ request.GET.date_from }}"
+                    class="border border-gray-300 rounded px-2 py-1">
+
+                <label class="text-gray-700 font-medium">To:</label>
+                <input type="date" name="date_to" value="{{ request.GET.date_to }}"
+                    class="border border-gray-300 rounded px-2 py-1">
+
+                {% if status_choices %}
+                    <label class="text-gray-600 mt-1">Booking status</label>
+                    <hr class="my-2 border-t border-gray-300">
+                    <select name="status" class="border border-gray-300 rounded px-2 py-1">
+                        <option value="">All</option>
+                        {% for value, label in status_choices %}
+                            <option value="{{ value }}" {% if request.GET.status == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+
+                <button type="submit" class="px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer">
+                    Filter
+                </button>
+
+                {% if request.GET.date_from or request.GET.date_to %}
+                <a href="{{ request.path }}"
+                    class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 text-center">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>

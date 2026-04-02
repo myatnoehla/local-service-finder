@@ -1,0 +1,121 @@
+{% extends "admin-base.html" %}
+{% block title %}Provider Bookings{% endblock %}
+{% block context-title %}Provider Bookings{% endblock %}
+
+{% block main_context %}
+<div class="max-w-5xl mx-auto md:p-6">
+    <div class="flex flex-wrap items-center justify-between mb-6 gap-3">
+    <!-- Quick Status Filters -->
+        {%include  'partials/booking_status_filter.html'%}
+       <!-- Existing dropdown filter -->
+        <div class=" flex w-full justify-end">
+            {% include 'accounts/review/partials/booking_date_filter.html' %}
+        </div>
+    </div>
+
+    {% if page_obj %}
+    <div class="space-y-4">
+    {% for b in page_obj %}
+    <div class="bg-white p-4 rounded-lg shadow border border-gray-300 border-l-4 border-b-3
+    {% if b.status == 0 %} border-l-yellow-500 border-b-yellow-500
+    {% elif b.status == 1 %} border-l-blue-700 border-b-blue-700
+    {% elif b.status == 1 %} border-l-blue-700 border-b-blue-700
+    {% elif b.status == 2 %} border-l-green-600 border-b-green-600
+    {% elif b.status == 3 %} border-l-red-500 border-b-red-500
+    {% elif b.status == 4 %} border-l-red-700 border-b-red-700
+    {% elif b.notified_expired %} border-l-gray-500 border-b-gray-500
+    {% endif %}
+    flex md:flex-row flex-col justify-between md:items-center">
+      <div class="flex md:flex-row flex-col items-start gap-4">
+        <!-- User Image -->
+        {%if b.user.profile_image%}
+                    <img src="{% if b.user.profile_image.url%}{{ b.user.profile_image.url }}{% else %}{{ MEDIA_URL|escapejs }}static/default_service.png %}{% endif %}"
+                        alt="{{ b.user.name }}" class="w-16 h-16 rounded-full object-cover">
+                    {%else%}
+                    <div class="w-16 h-16 rounded-full bg-gray-500 flex justify-center items-center">
+                        <span class="text-xs text-white">No image</span>
+                    </div>
+        {%endif%}
+        <!-- Booking Info -->
+        <div class="flex-1">
+            <span class="flex items-center">
+                <h2 class="font-semibold text-lg">{{ b.user.name }}</h2>
+           {% if b.verification_code and b.verification_code|slice:":4" == "END_" %}
+                <span class="px-3 text-xs bg-purple-100 text-purple-800 rounded-full">In Progress</span>
+            {% endif %}
+            </span>
+
+            <p class="text-gray-500">Service : {{ b.service.name }}</p>
+            <p class="text-gray-500">Preferred : {{ b.preferred_time|date:"M d, Y h:i A" }}</p>
+            <p class="text-gray-500">Phone number : {{ b.user.phone_no }}</p>
+            {% if b.location %}
+                <p class="text-gray-500">Location : {{ b.location }}</p>
+            {% endif %}
+            {% if b.notes %}
+                <p class="text-gray-500">Notes: {{ b.notes }}</p>
+            {% endif %}
+            {% if b.status == 3 or b.status == 4 and b.cancellation_reason is not none %}
+                <p class="text-gray-500 break-word">Cancellation reason : {{ b.cancellation_reason }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <hr class="my-6 border-t border-gray-300 md:hidden block">
+        <div class="flex flex-col items-between gap-1 " x-data="{}">
+            <form method="post" action="{% url 'provider-booking-update-status' b.id %}" x-ref="statusForm" >
+                {% csrf_token %}
+            <input type="hidden" name="page" value="{{ request.GET.page }}">
+            <select name="status" class="border border-gray-300 rounded-lg px-2 py-1"
+             @change="if ($event.target.value === '4') { $store.cancelModal.open({{ b.id }}, '{% url 'booking-cancel' b.id %}'); $event.preventDefault(); } else { $refs.statusForm.submit(); }" {% if b.verification_code and b.verification_code|slice:":4" == "END_" %}disabled{% endif %}>
+                <option value="0" {% if b.status == 0 %}selected{% endif %} {% if b.status|stringformat:"s" in "2,3,4" or b.notified_expired or b.verification_code and b.verification_code|slice:":6" == "START_" %}disabled{% endif %}>Pending</option>
+                <option value="1" {% if b.status == 1 %}selected{% endif %} {% if b.status|stringformat:"s" in "2,3,4" or b.notified_expired %}disabled{% endif %}>Confirmed</option>
+                <option value="2" {% if b.status == 2 %}selected{% endif %} disabled>Completed</option>
+                <option value="3" {% if b.status == 3 %}selected{% endif %} disabled>Canceled by user</option>
+                <option value="4" {% if b.status == 4 %}selected{% endif %} {% if b.status|stringformat:"s" in "2,3,4" or b.notified_expired %}disabled{% endif %}>Canceled by provider</option>
+                <option value="5" {% if b.notified_expired %}selected{% endif %} disabled>Expired</option>
+            </select>
+            </form>
+
+            <!-- Go to Service link for confirmed bookings -->
+            {% if b.status == 1 or b.end_time%}
+                <a href="{% url 'active-service' b.id %}?page={{ request.GET.page }}"
+               class="font-medium text-blue-500 hover:underline mt-2 ml-1">
+                Go to Service
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Cancel Modal -->
+        <div x-show="$store.cancelModal.show" x-cloak x-transition
+            class="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+            <div class="bg-white rounded-lg p-6 max-w-md w-full shadow-lg border border-gray-200">
+                <h3 class="text-lg font-bold mb-2">Cancel Booking</h3>
+                <p class="mb-4">Please enter a reason for cancellation:</p>
+
+                <form :action="$store.cancelModal.actionUrl" method="post">
+                    {% csrf_token %}
+                    <textarea name="reason" x-model="$store.cancelModal.reason" rows="3"
+                        class="w-full border-gray-300 border rounded-lg p-2 mb-4 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Enter cancellation reason..." required></textarea>
+
+                    <div class="flex justify-end gap-2">
+                        <button type="button" @click="$store.cancelModal.close()"
+                            class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+                            Close
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+                            Confirm Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+    {%include 'partials/paginator.html'%}
+    {% else %}
+        <p class="text-gray-500 h-screen">No bookings yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}FAQ - Local Service Finder{% endblock %}
+{% block main_context %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <a href="{%url 'index' %}" class="flex gap-1 items-center mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+        </svg>
+        <h1 class="md:text-4xl text-2xl font-bold text-gray-800">Frequently Asked Questions</h1>
+    </a>
+
+    <div class="space-y-4" x-data="{ open: null }">
+        {% for faq in page_obj %}
+             {% include "faq/partials/faq_dropdown.html" with question=faq.question answer=faq.answer%}
+        {% empty %}
+            {% include 'partials/not_found_text.html' with message="No FAQ available." %}
+        {% endfor %}
+    </div>
+
+        <!-- Pagination -->
+    <div class="mt-8">
+        {% include 'partials/paginator.html' %}
+    </div>
+</div>
+{%endblock%}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Services - Local Service Finder{% endblock %}
+
+{% block main_context %}
+<div class="mx-auto md:px-16 p-8 bg-white min-w-full" x-data="{ loading: true }" x-init="setTimeout(() => loading = false, 400)">
+
+    <!-- Title & Search Bar -->
+    <div class="md:flex justify-between items-center mb-6">
+        <!-- title -->
+        <a href="{% url 'index' %}">
+            {% include 'partials/page_title.html' with title="Services" %}
+        </a>
+        <div>
+            {% include 'partials/searchbar.html' with query=query action_url=request.path %}
+        </div>
+    </div>
+    <p class="md:text-lg text-sm text-gray-400 mb-2">
+        Explore all our available services handpicked for you.
+    </p>
+
+    <!-- Services Grid -->
+    <div>
+        <!-- Loading Skeleton -->
+        {%include 'services/partials/skeleton_loader.html'%}
+
+        <!-- Real Services -->
+        <template x-if="!loading">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                {% for service in page_obj %}
+                    {% include 'partials/service_card.html' %}
+                {% empty %}
+                    {% include 'partials/not_found_text.html' with message="No services available." %}
+                {% endfor %}
+            </div>
+        </template>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-8">
+        {% include 'partials/paginator.html' %}
+    </div>
+</div>
+{% endblock %}

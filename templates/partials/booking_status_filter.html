@@ -1,0 +1,43 @@
+<div class="flex flex-wrap gap-2 w-full md:w-auto justify-start md:justify-start">
+    <!-- All -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status="
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if not request.GET.status %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        All
+    </a>
+
+    <!-- Pending -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status=0"
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if request.GET.status == '0' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        Pending
+    </a>
+
+    <!-- Confirmed -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status=1"
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if request.GET.status == '1' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        Confirmed
+    </a>
+
+    <!-- Completed -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status=2"
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if request.GET.status == '2' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        Completed
+    </a>
+
+    <!-- Canceled by User -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status=3"
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if request.GET.status == '3' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        Canceled by User
+    </a>
+
+    <!-- Canceled by Provider -->
+    <a href="?{% if get_params %}{{ get_params }}&{% endif %}status=4"
+       class="px-4 py-2 text-sm rounded-lg font-medium transition
+           {% if request.GET.status == '4' %}bg-blue-600 text-white{% else %}bg-gray-200 text-gray-700 hover:bg-gray-300{% endif %}">
+        Canceled by Provider
+    </a>
+</div>
